@@ -167,7 +167,8 @@ table.tg th.num{text-align:right}
 table.tg tr[data-act]{cursor:pointer}
 .busy{opacity:.55;pointer-events:none}
 
-.drill{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.drill{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;cursor:pointer}
+.drill .acts{display:flex;gap:6px;align-items:flex-start}
 .drill .head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .drill h3{font-family:var(--cond);font-size:24px;font-weight:700;margin:0;line-height:1.05}
 .drill .spec{color:var(--muted);font-size:14px;margin-top:2px}
@@ -410,12 +411,12 @@ function viewSessions(){
 function viewDrills(){
   const ds=drillsArr();
   let h=`<div class="bar"><h2>Driller</h2><button type="button" class="btn primary" data-act="newDrill">Ny drill</button></div>
-  <p class="note" style="margin:-6px 0 14px">Før drillene inne i en økt, og bruk skuddtimeren der. Skuddene telles automatisk på våpenet.</p>`;
+  <p class="note" style="margin:-6px 0 14px">Trykk på en drill for å kjøre den med skuddtimeren. Resultatet lagres i dagens økt, og skuddene telles på våpenet.</p>`;
   for(const d of ds){
     const st=drillStats(d.id);
     const spec=[(+d.shots||0)+" skudd per gang",d.distance?nf(d.distance)+" m":"",+d.par>0?"par "+fmtS(+d.par):""].filter(Boolean).join(", ");
-    h+=`<article class="drill"><div class="head"><div><h3>${esc(d.name)}${d.builtin?"":`<span class="tag">egen</span>`}</h3><div class="spec">${esc(spec)}</div></div>
-      <button type="button" class="btn ghost small" data-act="editDrill" data-id="${esc(d.id)}">Rediger</button></div>
+    h+=`<article class="drill" data-act="runDrill" data-id="${esc(d.id)}"><div class="head"><div><h3>${esc(d.name)}${d.builtin?"":`<span class="tag">egen</span>`}</h3><div class="spec">${esc(spec)}</div></div>
+      <div class="acts"><button type="button" class="btn ghost small" data-act="editDrill" data-id="${esc(d.id)}">Rediger</button><button type="button" class="btn primary small" data-act="runDrill" data-id="${esc(d.id)}">Kjør</button></div></div>
       ${d.desc?`<p class="desc">${esc(d.desc)}</p>`:""}
       ${st.runs.length?`<div class="dstats"><div><b>${nf(st.reps)}</b>ganger</div><div><b>${fmtS(st.best)}</b>beste tid</div><div><b>${fmtS(st.avg)}</b>snitt, siste 5</div><div><b>${st.hitPct==null?"–":Math.round(st.hitPct)+" %"}</b>treff i sonen</div></div>${spark(st.series,+d.par)}`
         :`<p class="note">Ikke kjørt ennå.</p>`}
@@ -625,6 +626,24 @@ function drillSheet(id){
     const used=drillRuns(id).length;
     if(confirm(used?`Slette ${d.name}? Den er ført i ${used} økt${used>1?"er":""}. Skuddene blir stående.`:`Slette ${d.name}?`)){await store.remove("drills",id);dlg.close();toast("Drillen er slettet")}
   }:null);
+}
+
+function runDrill(id){
+  if(!Object.keys(state.weapons).length){toast("Legg inn et våpen først");tab="vapen";render();return}
+  const d=drillById(id);if(!d)return;
+  const td=today(),ex=sessionsArr().find(s=>s.date===td);
+  const prev=ex&&(ex.drills||[]).find(x=>x.drillId===id);
+  const line={drillId:id,weaponId:prev?.weaponId||lastWeapon(),reps:"",times:"",hits:""};
+  const body=`${d.desc?`<p class="note" style="margin-top:0">${esc(d.desc)}</p>`:""}
+    <div class="lines" id="drillList" style="margin-top:12px">${drillLineHtml(line,"q")}</div>
+    <p class="note">Lagres i ${ex?"dagens økt":"en ny økt for i dag"}. Trykk Skuddtimer for å kjøre flere runder.</p>`;
+  openSheet(d.name,body,async()=>{
+    const dr=readDrillLines();if(!dr.length){toast("Kjør skuddtimeren eller fyll inn antall ganger");return false}
+    const cur=sessionsArr().find(s=>s.date===td);
+    if(cur){const s=clone(state.sessions[cur.id]);s.drills=(s.drills||[]).concat(dr);s.updated=Date.now();await store.save("sessions",cur.id,s)}
+    else await store.save("sessions",newId(),{date:td,discipline:"Fri trening",place:"",lines:[],drills:dr,malfunctions:0,score:"",minutes:0,rating:0,notes:"",created:Date.now(),updated:Date.now()});
+  });
+  timerSheet(sheet.querySelector("[data-dline]"));
 }
 
 /* ---------- Targets ---------- */
@@ -1140,6 +1159,7 @@ document.addEventListener("click",async e=>{
     case"timer":timerSheet(t.closest("[data-dline]"));break;
     case"newDrill":drillSheet();break;
     case"editDrill":drillSheet(id);break;
+    case"runDrill":runDrill(id);break;
     case"unhideDrills":{try{for(const [k,d] of Object.entries(state.drills))if(d.hidden&&BUILTIN_DRILLS[k])await store.save("drills",k,{...d,hidden:false});toast("Drillene vises igjen")}catch(err){toast("Ble ikke lagret")}break}
     case"exportCsv":saveFile("skytelogg-okter-"+today()+".csv",csv(),"text/csv");break;
     case"exportJson":saveFile("skytelogg-"+today()+".json",JSON.stringify({app:"skytelogg",version:1,exported:new Date().toISOString(),weapons:state.weapons,sessions:state.sessions,targets:state.targets,drills:state.drills},null,2),"application/json");break;
