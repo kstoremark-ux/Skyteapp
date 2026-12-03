@@ -1,6 +1,6 @@
 // Network first, cache as fallback, so the app opens on a range with no signal
 // and still picks up new versions as soon as there is a connection.
-const CACHE = "skytelogg-v1";
+const CACHE = "skytelogg-v2";
 const CORE = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -12,7 +12,8 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   e.respondWith(
-    fetch(e.request).then(res => {
+    // no-cache: always ask GitHub if there is a newer version, instead of using the browser's 10 minute cache
+    fetch(e.request, new URL(e.request.url).origin === location.origin ? { cache: "no-cache" } : undefined).then(res => {
       if (res.ok && (new URL(e.request.url).origin === location.origin || e.request.url.includes("fonts.g"))) {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy));
