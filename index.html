@@ -1,0 +1,1155 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skytelogg</title>
+<meta name="theme-color" content="#1b262e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Skytelogg">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e8ecee; --surface:#f7f9fa; --sunk:#dde3e6; --ink:#1b262e; --muted:#5d6b75; --line:#c7d0d5;
+  --brass:#9c7a2a; --brass-soft:#efe3c2; --on-brass:#fff; --danger:#a8261d; --ok:#2f6b45;
+  --counter-bg:#1b262e; --counter-ink:#f1e2b8;
+  --cond:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#151a1e; --surface:#1f262b; --sunk:#192024; --ink:#e5e9eb; --muted:#93a0a8; --line:#323c43;
+    --brass:#d2ab52; --brass-soft:#3a3220; --on-brass:#1a1508; --danger:#e26b60; --ok:#6fbf8b;
+    --counter-bg:#0d1114; --counter-ink:#e8c66f;
+  }
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px calc(110px + env(safe-area-inset-bottom,0px))}
+
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:8px 0 18px;border-bottom:2px solid var(--ink);margin-bottom:18px}
+header.top h1{font-family:var(--cond);font-weight:700;font-size:34px;line-height:1;margin:0;letter-spacing:.01em}
+header.top .sub{color:var(--muted);font-size:14px;margin-top:4px}
+.odo{display:inline-flex;gap:3px;background:var(--counter-bg);padding:5px;border-radius:6px}
+.odo span{font-family:var(--cond);font-weight:600;font-variant-numeric:tabular-nums;color:var(--counter-ink);background:linear-gradient(#ffffff10,#ffffff00 45%,#00000030 55%,#ffffff08);min-width:.72em;text-align:center;border-radius:3px;line-height:1.15}
+.odo span.lead{opacity:.28}
+.odo.big span{font-size:30px;padding:0 3px}
+.odo.mid span{font-size:24px;padding:0 2px}
+.odo-cap{font-size:12px;color:var(--muted);text-align:right;margin-top:4px}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav.tabs .in{display:flex;max-width:720px;width:100%}
+nav.tabs button{flex:1;background:none;border:0;padding:12px 4px 14px;font-family:var(--cond);font-size:18px;font-weight:600;color:var(--muted);cursor:pointer;border-top:3px solid transparent}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-top-color:var(--brass)}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.bar h2{font-family:var(--cond);font-size:24px;font-weight:600;margin:0}
+
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--brass);border-color:var(--brass);color:var(--on-brass)}
+.btn.ghost{background:none;border-color:transparent;color:var(--muted);padding:6px 8px}
+.btn.danger{color:var(--danger);border-color:var(--danger);background:none}
+.btn.small{padding:6px 10px;font-size:14px}
+.btn.big{padding:14px 22px;font-size:20px;font-family:var(--cond)}
+.btn:disabled{opacity:.5;cursor:default}
+
+.month{font-family:var(--cond);font-size:17px;font-weight:600;color:var(--muted);margin:22px 0 6px;text-transform:capitalize}
+.month:first-of-type{margin-top:4px}
+
+.session{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.session .day{font-family:var(--cond);text-align:center;line-height:1}
+.session .day b{display:block;font-size:26px;font-weight:700}
+.session .day small{font-size:13px;color:var(--muted)}
+.session .what{min-width:0}
+.session .what .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.session .what .m{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.session .n{font-family:var(--cond);font-size:24px;font-weight:600;text-align:right;line-height:1}
+.session .n small{display:block;font-family:var(--body);font-size:12px;color:var(--muted);font-weight:400}
+.flag{display:inline-block;font-size:12px;font-weight:600;color:var(--danger);margin-left:6px}
+
+.empty{border:1.5px dashed var(--line);border-radius:12px;padding:28px 20px;text-align:center;color:var(--muted)}
+.empty p{margin:0 0 14px}
+
+.weapon{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.weapon .head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.weapon h3{font-family:var(--cond);font-size:26px;font-weight:700;margin:0;line-height:1.05}
+.weapon .spec{color:var(--muted);font-size:14px;margin-top:2px}
+.weapon .row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.weapon .row b{font-family:var(--cond);font-size:20px}
+.mods{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
+.mods li{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:6px 0;border-bottom:1px dotted var(--line)}
+.mods li:last-child{border-bottom:0}
+.mods .at{font-family:var(--cond);font-weight:600;color:var(--brass);white-space:nowrap}
+.mods .txt small{color:var(--muted)}
+
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:22px}
+@media (min-width:560px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
+.tile b{display:block;font-family:var(--cond);font-size:30px;font-weight:700;line-height:1.05}
+.tile span{font-size:13px;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.panel h3{font-family:var(--cond);font-size:20px;font-weight:600;margin:0 0 10px}
+.chart{overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:420px;height:auto}
+.hbar{display:grid;grid-template-columns:minmax(80px,32%) 1fr auto;gap:10px;align-items:center;font-size:14px;margin:7px 0}
+.hbar .track{background:var(--sunk);height:12px;border-radius:3px;overflow:hidden}
+.hbar .fill{background:var(--brass);height:100%}
+.hbar .v{font-family:var(--cond);font-weight:600;font-size:17px;min-width:3.5em;text-align:right}
+.hbar .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.backup{display:flex;flex-wrap:wrap;gap:8px}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+
+dialog{border:0;padding:0;background:var(--surface);color:var(--ink);width:min(640px,100%);max-width:100%;max-height:92vh;border-radius:16px 16px 0 0;margin:auto auto 0;box-shadow:0 -8px 40px #0004}
+@media (min-width:700px){dialog{border-radius:16px;margin:auto}}
+dialog::backdrop{background:#0008}
+.sheet{display:flex;flex-direction:column;max-height:92vh}
+.sheet .sh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.sheet .sh h2{font-family:var(--cond);font-size:24px;margin:0}
+.sheet .sb{overflow-y:auto;padding:16px;flex:1}
+.sheet .sf{display:flex;gap:8px;justify-content:space-between;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.sheet .sf .r{display:flex;gap:8px;margin-left:auto}
+label.f{display:block;margin-bottom:12px}
+label.f>span{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+label.f>small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.in-f{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 11px;font-size:16px}
+textarea.in-f{min-height:76px;resize:vertical}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.lines{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px;background:var(--bg)}
+.lines .ln{display:grid;grid-template-columns:1fr 92px;gap:8px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px dotted var(--line)}
+.lines .ln .ammo{grid-column:1/2}
+.lines .ln .rm{grid-column:2/3;justify-self:end;align-self:center}
+.lines .lt{font-size:14px;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between}
+.stars{display:flex;gap:6px}
+.stars button{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-family:var(--cond);font-size:18px;font-weight:600;cursor:pointer}
+.stars button[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:var(--on-brass)}
+
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.thumb{position:relative;width:84px;height:84px;border-radius:8px;overflow:hidden;border:1px solid var(--line);padding:0;background:var(--sunk);cursor:pointer}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb span{position:absolute;left:0;right:0;bottom:0;background:#000a;color:#fff;font-family:var(--cond);font-size:13px;font-weight:600;padding:1px 4px;text-align:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;background:var(--bg);border:0;border-right:1px solid var(--line);padding:8px 6px;font-weight:600;font-size:14px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.tools{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.tools .seg{flex:1;min-width:200px}
+.stage{overflow:auto;max-height:62vh;border-radius:10px;background:var(--sunk);border:1px solid var(--line);touch-action:pan-x pan-y}
+.canvas{position:relative;width:100%;line-height:0}
+.canvas.zoom{width:220%}
+.canvas img{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none;pointer-events:none}
+.canvas svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.hint-mode{font-size:13px;color:var(--muted);margin:6px 0 0}
+.res{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+.res .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.res .nums div{font-size:12px;color:var(--muted)}
+.res .nums b{display:block;font-family:var(--cond);font-size:22px;color:var(--ink);line-height:1.1}
+.res p{margin:6px 0 0;font-size:15px}
+.res p.dim{font-size:13px;color:var(--muted)}
+table.tg{width:100%;border-collapse:collapse;font-size:14px}
+table.tg td,table.tg th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
+table.tg th{font-size:12px;color:var(--muted);font-weight:600}
+table.tg td.num{font-family:var(--cond);font-size:17px;font-weight:600;text-align:right}
+table.tg th.num{text-align:right}
+table.tg tr[data-act]{cursor:pointer}
+.busy{opacity:.55;pointer-events:none}
+
+.drill{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.drill .head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.drill h3{font-family:var(--cond);font-size:24px;font-weight:700;margin:0;line-height:1.05}
+.drill .spec{color:var(--muted);font-size:14px;margin-top:2px}
+.drill .desc{font-size:14px;margin:8px 0 0}
+.drill .dstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.drill .dstats div{font-size:12px;color:var(--muted)}
+.drill .dstats b{display:block;font-family:var(--cond);font-size:21px;color:var(--ink);line-height:1.1}
+.drill .spark{margin-top:10px}
+.drill .spark svg{display:block;width:100%;height:44px}
+.tag{display:inline-block;font-family:var(--body);font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:8px;vertical-align:middle}
+.lines .dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px dotted var(--line)}
+.lines .dl .full{grid-column:1/-1}
+.lines .dl .dmeta{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.dmeta .acts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+
+/* Shot timer */
+.wave{background:var(--sunk);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.wave canvas{display:block;width:100%;height:150px;touch-action:manipulation;cursor:crosshair}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0 10px}
+.chk input{width:20px;height:20px}
+.clock{font-family:var(--cond);font-size:72px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;background:var(--counter-bg);color:var(--counter-ink);border-radius:12px;padding:6px 0;line-height:1.1}
+.clock.armed{color:#ff8a5c}
+.kstat{text-align:center;font-size:15px;margin:10px 0;min-height:1.45em}
+.golive{display:flex;justify-content:center;gap:10px;margin:8px 0}
+.lshots{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.lshots li{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--muted)}
+.lshots b{display:block;font-family:var(--cond);font-size:22px;color:var(--ink);line-height:1.1}
+
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.loading{padding:60px 0;text-align:center;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Skytelogg</h1>
+      <div class="sub" id="sub">Pistoltrening</div>
+    </div>
+    <div>
+      <div class="odo big" id="odoTotal" aria-label="Totalt antall skudd"></div>
+      <div class="odo-cap">skudd totalt</div>
+    </div>
+  </header>
+  <main id="view"><div class="loading">Henter loggen …</div></main>
+</div>
+
+<nav class="tabs" role="tablist">
+  <div class="in">
+    <button role="tab" data-tab="okter" aria-selected="true">Økter</button>
+    <button role="tab" data-tab="driller" aria-selected="false">Driller</button>
+    <button role="tab" data-tab="vapen" aria-selected="false">Våpen</button>
+    <button role="tab" data-tab="stat" aria-selected="false">Statistikk</button>
+  </div>
+</nav>
+
+<dialog id="dlg"><form method="dialog" class="sheet" id="sheet"></form></dialog>
+<dialog id="dlg2"><div class="sheet" id="sheet2"></div></dialog>
+<dialog id="dlg3"><div class="sheet" id="sheet3"></div></dialog>
+<input type="file" id="targetFile" accept="image/*" hidden>
+<input type="file" id="audioFile" accept="audio/*,video/*" hidden>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+const DISC=["Fri trening","Presisjon","Felt / NF","Stang","Duell","Dynamisk (IPSC)","Standard / hurtig","Tørrtrening","Annet"];
+const MONTHS=["jan","feb","mar","apr","mai","jun","jul","aug","sep","okt","nov","des"];
+const BUILTIN_DRILLS={
+  "b-dobbel":{name:"Dobbelskudd",shots:2,distance:7,builtin:true,order:1,desc:"To raske skudd i A-sonen på samme siktebilde. Fra lavt beredskap eller hylster."},
+  "b-mozambique":{name:"Mozambique",shots:3,distance:7,builtin:true,order:2,desc:"To skudd i brystet, så ett i hodet. Øver på å bytte mål og stramme inn siktet."},
+  "b-bill":{name:"Bill drill",shots:6,distance:7,builtin:true,order:3,desc:"Seks skudd i A-sonen fra hylster, så fort du klarer å holde dem inne. Øver på rekylkontroll."},
+  "b-elpres":{name:"El Presidente",shots:12,distance:10,builtin:true,order:4,desc:"Rygg mot tre skiver. Snu, to skudd på hver, lad om, to skudd på hver igjen."},
+  "b-reload":{name:"Ladegrep",shots:2,distance:7,builtin:true,order:5,desc:"Ett skudd, ladegrep, ett skudd til. Tiden måles fra start til andre skudd."}
+};
+const COLS=["weapons","sessions","targets","drills"];
+const state={weapons:{},sessions:{},targets:{},drills:{}};
+let store=null, tab="okter";
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf=n=>Number(n||0).toLocaleString("nb-NO");
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("on"),2600)}
+function fmtDate(s){if(!s)return"";const [y,m,d]=s.split("-");return `${+d}. ${MONTHS[+m-1]} ${y}`}
+
+/* ---------- Storage: IndexedDB on this phone, localStorage as fallback ---------- */
+function idbStore(){
+  const data={weapons:{},sessions:{},targets:{},drills:{}};let cb=()=>{},db=null;
+  const open=()=>new Promise((res,rej)=>{const r=indexedDB.open("skytelogg",1);r.onupgradeneeded=()=>r.result.createObjectStore("rec");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error("blocked"))});
+  const tx=(mode,fn)=>new Promise((res,rej)=>{const t=db.transaction("rec",mode);fn(t.objectStore("rec"));t.oncomplete=()=>res();t.onerror=()=>rej(t.error||{code:"idb"});t.onabort=()=>rej(t.error||{code:"full"})});
+  const sync=()=>{for(const k of COLS)state[k]={...data[k]};cb()};
+  return{
+    kind:"local",
+    async init(){
+      db=await open();
+      await new Promise((res,rej)=>{const t=db.transaction("rec");const r=t.objectStore("rec").openCursor();
+        r.onsuccess=()=>{const c=r.result;if(!c)return res();const key=String(c.key),i=key.indexOf("/");const k=key.slice(0,i),id=key.slice(i+1);if(data[k])data[k][id]=c.value;c.continue()};
+        r.onerror=()=>rej(r.error)});
+      // Move over anything saved by an older localStorage version
+      try{const old=localStorage.getItem("skytelogg-v1");if(old&&!Object.keys(data.weapons).length&&!Object.keys(data.sessions).length){const p=JSON.parse(old);
+        await tx("readwrite",s=>{for(const k of COLS)for(const [id,v] of Object.entries(p[k]||{})){data[k][id]=v;s.put(v,k+"/"+id)}})}}catch(e){}
+    },
+    subscribe(f){cb=f;sync()},
+    async save(k,id,obj){await tx("readwrite",s=>s.put(obj,k+"/"+id));data[k][id]=obj;sync()},
+    async remove(k,id){await tx("readwrite",s=>s.delete(k+"/"+id));delete data[k][id];sync()}
+  };
+}
+function localStore(){
+  const KEY="skytelogg-v1";const data={weapons:{},sessions:{},targets:{},drills:{}};let cb=()=>{};
+  try{const r=localStorage.getItem(KEY);if(r){const p=JSON.parse(r);for(const k of COLS)data[k]=p[k]||{}}}catch(e){}
+  const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast("Klarte ikke lagre (lageret er fullt?)");throw {code:"full"}}};
+  const sync=()=>{for(const k of COLS)state[k]={...data[k]};cb()};
+  return{
+    kind:"fallback",async init(){},
+    subscribe(f){cb=f;sync()},
+    async save(k,id,obj){data[k][id]=obj;persist();sync()},
+    async remove(k,id){delete data[k][id];persist();sync()}
+  };
+}
+async function initStore(){
+  try{if(!window.indexedDB)throw 0;store=idbStore();await store.init()}
+  catch(e){store=localStore();await store.init()}
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  $("#sub").textContent="Pistoltrening, lagres på denne enheten";
+  store.subscribe(render);
+}
+
+/* ---------- Calculations ---------- */
+const sessionsArr=()=>Object.entries(state.sessions).map(([id,s])=>({...s,id})).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.created||0)-(a.created||0));
+const weaponsArr=()=>Object.entries(state.weapons).map(([id,w])=>({...w,id})).sort((a,b)=>(a.created||0)-(b.created||0));
+const allLines=s=>(s.lines||[]).concat(s.drills||[]);
+const sessRounds=s=>allLines(s).reduce((n,l)=>n+(+l.rounds||0),0);
+function loggedFor(wid){let n=0;for(const s of Object.values(state.sessions))for(const l of allLines(s))if(l.weaponId===wid)n+=+l.rounds||0;return n}
+const totalFor=w=>(+w.startRounds||0)+loggedFor(w.id);
+const grandTotal=()=>weaponsArr().reduce((n,w)=>n+totalFor(w),0)+orphanRounds();
+function orphanRounds(){let n=0;for(const s of Object.values(state.sessions))for(const l of allLines(s))if(!state.weapons[l.weaponId])n+=+l.rounds||0;return n}
+const wName=id=>state.weapons[id]?.name||"Slettet våpen";
+
+/* ---------- Drills ---------- */
+const drillById=id=>{const b=BUILTIN_DRILLS[id],s=state.drills[id];return(b||s)?{...(b||{}),...(s||{}),id}:null};
+const drillsArr=()=>{const ids=new Set([...Object.keys(BUILTIN_DRILLS),...Object.keys(state.drills)]);return [...ids].map(drillById).filter(d=>d&&!d.hidden&&d.name).sort((a,b)=>(a.order||99)-(b.order||99)||(a.created||0)-(b.created||0))};
+const dName=id=>drillById(id)?.name||"Slettet drill";
+const parseTimes=s=>String(s||"").split(/[\s;\/]+/).map(x=>x.replace(/,$/,"").replace(",",".")).map(Number).filter(n=>n>0&&isFinite(n));
+const fmtS=v=>v==null||!isFinite(v)?"–":v.toLocaleString("nb-NO",{minimumFractionDigits:2,maximumFractionDigits:2})+" s";
+function drillRuns(did){const out=[];for(const s of sessionsArr())for(const d of s.drills||[])if(d.drillId===did)out.push({...d,date:s.date,sid:s.id});return out}
+function drillStats(did){
+  const runs=drillRuns(did);let reps=0,hits=0,hitRounds=0;const all=[];
+  for(const r of runs){reps+=+r.reps||0;all.push(...parseTimes(r.times));if(r.hits!==""&&r.hits!=null){hits+=+r.hits;hitRounds+=+r.rounds||0}}
+  const recent=runs.slice(0,5).flatMap(r=>parseTimes(r.times));
+  const series=runs.slice().reverse().map(r=>{const t=parseTimes(r.times);return t.length?Math.min(...t):null}).filter(v=>v!=null).slice(-20);
+  return{runs,reps,best:all.length?Math.min(...all):null,avg:recent.length?recent.reduce((a,b)=>a+b,0)/recent.length:null,hitPct:hitRounds?hits/hitRounds*100:null,series};
+}
+function spark(v,par){
+  if(v.length<2)return"";
+  const W=300,H=44,p=5,hasPar=par>0;const lo=Math.min(...v,hasPar?par:Infinity),hi=Math.max(...v,hasPar?par:0),rg=Math.max(.01,hi-lo);
+  const X=i=>p+i*(W-2*p)/(v.length-1),Y=t=>H-p-(t-lo)/rg*(H-2*p);
+  let s=`<div class="spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Beste tid per økt">`;
+  if(hasPar)s+=`<line x1="0" x2="${W}" y1="${Y(par)}" y2="${Y(par)}" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`;
+  s+=`<polyline fill="none" stroke="var(--brass)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${v.map((t,i)=>X(i)+","+Y(t)).join(" ")}"/></svg>`;
+  return s+`<p class="note" style="margin-top:2px">Beste tid per økt. Lavere er raskere${hasPar?", grønn stiplet linje er par-tid":""}.</p></div>`;
+}
+function drillOptions(sel){const ds=drillsArr();if(sel&&!ds.find(d=>d.id===sel)){const x=drillById(sel);if(x)ds.push(x)}return ds.map(d=>`<option value="${esc(d.id)}"${d.id===sel?" selected":""}>${esc(d.name)} (${+d.shots||0} skudd)</option>`).join("")}
+function drillLineHtml(l,i){
+  return `<div class="dl" data-dline>
+    <label class="f" style="margin:0"><span>Drill</span><select class="in-f" name="dd${i}" data-dsel>${drillOptions(l.drillId)}</select></label>
+    <label class="f" style="margin:0"><span>Våpen</span><select class="in-f" name="dw${i}">${weaponOptions(l.weaponId)}</select></label>
+    <label class="f" style="margin:0"><span>Antall ganger</span><input class="in-f" name="dr${i}" data-dreps type="number" inputmode="numeric" min="0" step="1" value="${esc(l.reps??"")}"></label>
+    <label class="f" style="margin:0"><span>Treff i sonen</span><input class="in-f" name="dh${i}" data-dhits type="number" inputmode="numeric" min="0" step="1" value="${esc(l.hits??"")}"></label>
+    <label class="f full" style="margin:0"><span>Tider i sekunder, én per gang</span><input class="in-f" name="dt${i}" data-dtimes value="${esc(l.times||"")}" placeholder="f.eks. 1,85 1,92 2,10" autocomplete="off"></label>
+    <div class="dmeta"><span data-dsum></span><span class="acts"><button type="button" class="btn small" data-act="timer">Skuddtimer</button><button type="button" class="btn ghost small" data-act="rmDrill">Fjern</button></span></div></div>`;
+}
+function updDrillSum(el){
+  const d=drillById(el.querySelector("[data-dsel]").value);const t=parseTimes(el.querySelector("[data-dtimes]").value);
+  const reps=Math.max(+el.querySelector("[data-dreps]").value||0,t.length),n=reps*(+d?.shots||0);
+  const parts=[n?nf(n)+" skudd":"Fyll inn antall ganger eller tider"];
+  if(t.length)parts.push("beste "+fmtS(Math.min(...t)));
+  if(t.length&&+d?.par>0){const u=t.filter(x=>x<=+d.par).length;parts.push(u+" av "+t.length+" innenfor par")}
+  el.querySelector("[data-dsum]").textContent=parts.join(", ");
+}
+function readDrillLines(){
+  const out=[];document.querySelectorAll("#sheet [data-dline]").forEach(el=>{
+    const dId=el.querySelector("[data-dsel]").value,w=el.querySelector("select:not([data-dsel])").value,d=drillById(dId);
+    const times=el.querySelector("[data-dtimes]").value.trim();const reps=Math.max(+el.querySelector("[data-dreps]").value||0,parseTimes(times).length);
+    if(!d||!w||!reps)return;
+    const rounds=reps*(+d.shots||0);const hv=el.querySelector("[data-dhits]").value;let hits=hv===""?"":Math.max(0,+hv||0);if(hits!==""&&hits>rounds)hits=rounds;
+    out.push({drillId:dId,weaponId:w,reps,rounds,times,hits});
+  });return out;
+}
+function drillCsvRows(){const out=[];for(const s of sessionsArr().slice().reverse())for(const d of s.drills||[])out.push([s.date,"Drill: "+dName(d.drillId),s.place,wName(d.weaponId),d.rounds,"","",d.times?"Tider: "+d.times:"","","",d.hits!==""&&d.hits!=null?"Treff i sonen: "+d.hits+" av "+d.rounds:""]);return out}
+document.addEventListener("input",e=>{const el=e.target.closest&&e.target.closest("[data-dline]");if(el)updDrillSum(el)});
+document.addEventListener("change",e=>{const el=e.target.closest&&e.target.closest("[data-dline]");if(el)updDrillSum(el)});
+
+function odo(n,digits,cls){
+  const s=String(Math.max(0,Math.round(n)));const d=Math.max(digits,s.length);const p=s.padStart(d,"0");
+  const lead=d-s.length;
+  return `<div class="odo ${cls}" role="img" aria-label="${nf(n)} skudd">`+[...p].map((c,i)=>`<span class="${i<lead?"lead":""}">${c}</span>`).join("")+`</div>`;
+}
+
+/* ---------- Render ---------- */
+function render(){
+  $("#odoTotal").outerHTML=odo(grandTotal(),6,"big").replace('class="odo big"','class="odo big" id="odoTotal"');
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));
+  const v=$("#view");
+  if(tab==="okter")v.innerHTML=viewSessions();
+  else if(tab==="vapen")v.innerHTML=viewWeapons();
+  else if(tab==="driller")v.innerHTML=viewDrills();
+  else v.innerHTML=viewStats();
+  const tl=document.getElementById("targetList");if(tl)tl.innerHTML=targetThumbs(tl.dataset.sid);
+}
+
+function viewSessions(){
+  const ss=sessionsArr();
+  let h=`<div class="bar"><h2>Økter</h2><button type="button" class="btn primary" data-act="newSession">Ny økt</button></div>`;
+  if(!Object.keys(state.weapons).length){
+    return h+`<div class="empty"><p>Start med å legge inn våpnene dine. Da kan du føre skudd på riktig pistol for hver økt.</p><button type="button" class="btn primary" data-act="newWeapon">Legg til våpen</button></div>`;
+  }
+  if(!ss.length)return h+`<div class="empty"><p>Ingen økter ennå. Før den første etter neste tur på banen.</p><button type="button" class="btn primary" data-act="newSession">Før første økt</button></div>`;
+  let cur="";
+  for(const s of ss){
+    const [y,m,d]=(s.date||"").split("-");
+    const key=y+"-"+m;
+    if(key!==cur){cur=key;h+=`<div class="month">${new Date(+y,+m-1,1).toLocaleDateString("nb-NO",{month:"long",year:"numeric"})}</div>`}
+    const ws=[...new Set(allLines(s).map(l=>wName(l.weaponId)))].join(", ");
+    const dn=[...new Set((s.drills||[]).map(d=>dName(d.drillId)))].join(", ");
+    const nt=targetsFor(s.id).length;const meta=[s.place,dn,ws,nt?nt+(nt>1?" skiver":" skive"):""].filter(Boolean).join(", ");
+    h+=`<button type="button" class="session" data-act="editSession" data-id="${esc(s.id)}">
+      <div class="day"><b>${+d||""}</b><small>${MONTHS[+m-1]||""}</small></div>
+      <div class="what"><div class="t">${esc(s.discipline||"Trening")}${+s.malfunctions?`<span class="flag">${+s.malfunctions} feil</span>`:""}</div><div class="m">${esc(meta)||"&nbsp;"}</div></div>
+      <div class="n">${nf(sessRounds(s))}<small>skudd</small></div></button>`;
+  }
+  return h;
+}
+
+function viewDrills(){
+  const ds=drillsArr();
+  let h=`<div class="bar"><h2>Driller</h2><button type="button" class="btn primary" data-act="newDrill">Ny drill</button></div>
+  <p class="note" style="margin:-6px 0 14px">Før drillene inne i en økt, og bruk skuddtimeren der. Skuddene telles automatisk på våpenet.</p>`;
+  for(const d of ds){
+    const st=drillStats(d.id);
+    const spec=[(+d.shots||0)+" skudd per gang",d.distance?nf(d.distance)+" m":"",+d.par>0?"par "+fmtS(+d.par):""].filter(Boolean).join(", ");
+    h+=`<article class="drill"><div class="head"><div><h3>${esc(d.name)}${d.builtin?"":`<span class="tag">egen</span>`}</h3><div class="spec">${esc(spec)}</div></div>
+      <button type="button" class="btn ghost small" data-act="editDrill" data-id="${esc(d.id)}">Rediger</button></div>
+      ${d.desc?`<p class="desc">${esc(d.desc)}</p>`:""}
+      ${st.runs.length?`<div class="dstats"><div><b>${nf(st.reps)}</b>ganger</div><div><b>${fmtS(st.best)}</b>beste tid</div><div><b>${fmtS(st.avg)}</b>snitt, siste 5</div><div><b>${st.hitPct==null?"–":Math.round(st.hitPct)+" %"}</b>treff i sonen</div></div>${spark(st.series,+d.par)}`
+        :`<p class="note">Ikke kjørt ennå.</p>`}
+    </article>`;
+  }
+  if(Object.entries(state.drills).some(([id,d])=>d.hidden&&BUILTIN_DRILLS[id]))h+=`<button type="button" class="btn small" data-act="unhideDrills">Vis skjulte ferdige driller</button>`;
+  return h;
+}
+
+function viewWeapons(){
+  const ws=weaponsArr();
+  let h=`<div class="bar"><h2>Våpen</h2><button type="button" class="btn primary" data-act="newWeapon">Legg til våpen</button></div>`;
+  if(!ws.length)return h+`<div class="empty"><p>Ingen våpen registrert. Legg inn navn, kaliber og eventuelt hvor mange skudd det har fra før.</p><button type="button" class="btn primary" data-act="newWeapon">Legg til våpen</button></div>`;
+  for(const w of ws){
+    const tot=totalFor(w);
+    const since=tot-(+w.cleanedAt||0);
+    const spec=[w.make,w.caliber].filter(Boolean).join(", ");
+    const mods=(w.mods||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.at||0)-(a.at||0));
+    h+=`<article class="weapon">
+      <div class="head"><div><h3>${esc(w.name)}</h3><div class="spec">${esc(spec)}</div></div>
+      <button type="button" class="btn ghost small" data-act="editWeapon" data-id="${esc(w.id)}">Rediger</button></div>
+      <div style="margin-top:12px">${odo(tot,5,"mid")}</div>
+      <div class="row">
+        <div><b>${nf(since)}</b> skudd siden rens${w.cleanedDate?` <span style="color:var(--muted)">(${fmtDate(w.cleanedDate)})</span>`:""}</div>
+        <button type="button" class="btn small" data-act="cleaned" data-id="${esc(w.id)}">Renset i dag</button>
+      </div>
+      <div class="row" style="justify-content:space-between"><strong>Oppsett og endringer</strong>
+        <button type="button" class="btn small" data-act="newMod" data-id="${esc(w.id)}">Legg til endring</button></div>
+      ${mods.length?`<ul class="mods">${mods.map(m=>`<li><span class="at">${nf(m.at)} skudd</span><span class="txt">${esc(m.text)}<br><small>${fmtDate(m.date)}</small></span></li>`).join("")}</ul>`:`<p class="note">Ingen endringer ført. Her kan du logge fjærbytte, avtrekk, optikk og lignende, med skuddtallet da det ble gjort.</p>`}
+      ${w.notes?`<p class="note">${esc(w.notes)}</p>`:""}
+    </article>`;
+  }
+  return h;
+}
+
+function viewStats(){
+  const ss=sessionsArr();const now=new Date();const y=String(now.getFullYear());
+  const d30d=new Date(now-30*864e5);const d30=d30d.getFullYear()+"-"+String(d30d.getMonth()+1).padStart(2,"0")+"-"+String(d30d.getDate()).padStart(2,"0");
+  let yr=0,m30=0,logged=0,mal=0;const perD={};
+  for(const s of ss){const r=sessRounds(s);logged+=r;mal+=+s.malfunctions||0;if((s.date||"").startsWith(y))yr+=r;if((s.date||"")>=d30)m30+=r;
+    perD[s.discipline||"Annet"]=(perD[s.discipline||"Annet"]||0)+r;}
+  const per1k=logged?(mal/logged*1000):0;
+  let h=`<div class="bar"><h2>Statistikk</h2></div>
+  <div class="tiles">
+    <div class="tile"><b>${nf(yr)}</b><span>skudd i ${y}</span></div>
+    <div class="tile"><b>${nf(m30)}</b><span>siste 30 dager</span></div>
+    <div class="tile"><b>${nf(ss.length)}</b><span>økter ført</span></div>
+    <div class="tile"><b>${per1k.toLocaleString("nb-NO",{maximumFractionDigits:1})}</b><span>feil per 1000 skudd</span></div>
+  </div>`;
+  const months=[];for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({k:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),l:MONTHS[d.getMonth()],v:0})}
+  for(const s of ss){const k=(s.date||"").slice(0,7);const m=months.find(x=>x.k===k);if(m)m.v+=sessRounds(s)}
+  const max=Math.max(1,...months.map(m=>m.v));const W=600,H=190,pad=24,bw=(W-pad)/12;
+  let svg=`<svg viewBox="0 0 ${W} ${H+28}" role="img" aria-label="Skudd per måned siste 12 måneder">`;
+  months.forEach((m,i)=>{const bh=m.v/max*(H-24);const x=pad/2+i*bw+5;const yy=H-bh;
+    svg+=`<rect x="${x}" y="${yy}" width="${bw-10}" height="${Math.max(bh,m.v?2:0)}" rx="2" fill="var(--brass)"/>`;
+    if(m.v)svg+=`<text x="${x+(bw-10)/2}" y="${yy-6}" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-size="15" font-weight="600" fill="var(--ink)">${m.v}</text>`;
+    svg+=`<text x="${x+(bw-10)/2}" y="${H+20}" text-anchor="middle" font-family="Barlow,sans-serif" font-size="13" fill="var(--muted)">${m.l}</text>`});
+  svg+=`<line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--line)"/></svg>`;
+  h+=`<section class="panel"><h3>Skudd per måned</h3><div class="chart">${svg}</div></section>`;
+  const ws=weaponsArr();
+  if(ws.length){const mx=Math.max(1,...ws.map(totalFor));
+    h+=`<section class="panel"><h3>Per våpen, totalt</h3>${ws.map(w=>`<div class="hbar"><span class="lbl">${esc(w.name)}</span><div class="track"><div class="fill" style="width:${totalFor(w)/mx*100}%"></div></div><span class="v">${nf(totalFor(w))}</span></div>`).join("")}</section>`}
+  const ds=Object.entries(perD).sort((a,b)=>b[1]-a[1]);
+  if(ds.length){const mx=Math.max(1,...ds.map(d=>d[1]));
+    h+=`<section class="panel"><h3>Per øvelse, ført i loggen</h3>${ds.map(([k,v])=>`<div class="hbar"><span class="lbl">${esc(k)}</span><div class="track"><div class="fill" style="width:${v/mx*100}%"></div></div><span class="v">${nf(v)}</span></div>`).join("")}</section>`}
+  const tg=targetsArr().slice(0,12);
+  if(tg.length){
+    h+=`<section class="panel"><h3>Samlinger</h3><div class="chart"><table class="tg" style="min-width:380px"><thead><tr><th>Dato</th><th>Våpen</th><th class="num">Avst.</th><th class="num">Treff</th><th class="num">Spredning</th></tr></thead><tbody>${tg.map(t=>{const st=groupStats(t);const s=state.sessions[t.sessionId];
+      return `<tr data-act="editTarget" data-id="${esc(t.id)}"><td>${esc(fmtDate(s?.date))}</td><td>${esc(wName(t.weaponId))}</td><td class="num">${t.distance?nf(t.distance)+" m":""}</td><td class="num">${st.n}</td><td class="num">${st.es!=null&&st.cm?fmtCm(st.es):"–"}</td></tr>`}).join("")}</tbody></table></div>
+    <p class="note">Spredning er avstanden mellom de to treffene som ligger lengst fra hverandre, målt senter til senter.</p></section>`;
+  }
+  h+=`<section class="panel"><h3>Sikkerhetskopi</h3><div class="backup">
+    <button type="button" class="btn small" data-act="exportCsv">Last ned økter (CSV)</button>
+    <button type="button" class="btn small" data-act="exportJson">Last ned alt (JSON)</button>
+    <button type="button" class="btn small" data-act="importJson">Hent inn fra JSON</button></div>
+    <p class="note">Alt lagres bare på denne enheten. Ta en JSON-kopi innimellom, og legg appen på Hjem-skjermen så telefonen ikke rydder bort dataene.</p></section>`;
+  return h;
+}
+
+/* ---------- Sheets ---------- */
+const dlg=$("#dlg"),sheet=$("#sheet");
+let onSave=null,onDelete=null;
+function openSheet(title,body,save,del){
+  onSave=save;onDelete=del||null;
+  sheet.innerHTML=`<div class="sh"><h2>${esc(title)}</h2><button type="button" class="btn ghost" data-act="close">Lukk</button></div>
+  <div class="sb">${body}</div>
+  <div class="sf">${del?`<button type="button" class="btn danger" data-act="del">Slett</button>`:""}<div class="r"><button type="button" class="btn" data-act="close">Avbryt</button><button type="submit" class="btn primary" value="ok">Lagre</button></div></div>`;
+  dlg.showModal();
+  sheet.querySelectorAll("[data-dline]").forEach(updDrillSum);
+}
+sheet.addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!onSave)return;
+  const btn=sheet.querySelector('[type="submit"]');btn.disabled=true;
+  try{const ok=await onSave(new FormData(sheet));if(ok!==false){dlg.close();toast("Lagret")}}
+  catch(err){toast("Ble ikke lagret: "+(err&&err.code||"ukjent feil"))}
+  finally{btn.disabled=false}
+});
+
+function weaponOptions(sel){return weaponsArr().map(w=>`<option value="${esc(w.id)}"${w.id===sel?" selected":""}>${esc(w.name)}</option>`).join("")}
+
+function lineHtml(l,i){
+  return `<div class="ln" data-line>
+    <label class="f" style="margin:0"><span>Våpen</span><select class="in-f" name="w${i}">${weaponOptions(l.weaponId)}</select></label>
+    <label class="f" style="margin:0"><span>Skudd</span><input class="in-f" name="r${i}" type="number" inputmode="numeric" min="0" step="1" value="${esc(l.rounds??"")}"></label>
+    <label class="f ammo" style="margin:0"><span>Ammo</span><input class="in-f" name="a${i}" value="${esc(l.ammo||"")}" placeholder="f.eks. 9 mm 124 gr FMJ"></label>
+    <button type="button" class="btn ghost small rm" data-act="rmLine">Fjern</button></div>`;
+}
+
+function sessionSheet(id){
+  if(!Object.keys(state.weapons).length){toast("Legg inn et våpen først");tab="vapen";render();return}
+  const s=id?clone(state.sessions[id]):{date:today(),discipline:"Fri trening",lines:[{weaponId:lastWeapon(),rounds:"",ammo:lastAmmo()}],drills:[],rating:0};
+  let rating=+s.rating||0;
+  const body=`
+  <div class="grid2">
+    <label class="f"><span>Dato</span><input class="in-f" type="date" name="date" value="${esc(s.date)}" required></label>
+    <label class="f"><span>Øvelse</span><select class="in-f" name="discipline">${DISC.map(d=>`<option${d===s.discipline?" selected":""}>${d}</option>`).join("")}</select></label>
+  </div>
+  <label class="f"><span>Sted / bane</span><input class="in-f" name="place" value="${esc(s.place||"")}" placeholder="f.eks. klubbens innendørsbane" list="places"></label>
+  <datalist id="places">${[...new Set(sessionsArr().map(x=>x.place).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("")}</datalist>
+  <div class="lines"><div class="lt"><span>Skudd per våpen, utenom driller</span></div><div id="lineList">${(s.lines||[]).map(lineHtml).join("")}</div>
+    <button type="button" class="btn small" data-act="addLine">Legg til et våpen til</button></div>
+  <div class="lines"><div class="lt"><span>Driller</span></div><div id="drillList">${(s.drills||[]).map(drillLineHtml).join("")}</div>
+    <button type="button" class="btn small" data-act="addDrill">Legg til drill</button></div>
+  <div class="grid2">
+    <label class="f"><span>Funksjonsfeil</span><input class="in-f" type="number" inputmode="numeric" min="0" name="malfunctions" value="${esc(s.malfunctions||0)}"><small>Stopp, mating, utkast o.l.</small></label>
+    <label class="f"><span>Resultat</span><input class="in-f" name="score" value="${esc(s.score||"")}" placeholder="poeng, tid, treff"></label>
+  </div>
+  <label class="f"><span>Varighet (minutter)</span><input class="in-f" type="number" inputmode="numeric" min="0" name="minutes" value="${esc(s.minutes||"")}"></label>
+  <div class="f" style="margin-bottom:12px"><span style="display:block;font-size:14px;font-weight:600;margin-bottom:4px">Hvordan gikk det?</span>
+    <div class="stars" id="stars">${[1,2,3,4,5].map(n=>`<button type="button" data-rate="${n}" aria-pressed="${n===rating}">${n}</button>`).join("")}</div></div>
+  <div class="f" style="margin-bottom:12px"><span style="display:block;font-size:14px;font-weight:600;margin-bottom:6px">Skiver</span>
+    ${id?`<div id="targetList" data-sid="${esc(id)}">${targetThumbs(id)}</div><button type="button" class="btn small" data-act="addTarget" data-id="${esc(id)}">Legg til bilde av skive</button>`
+      :`<p class="note" style="margin:0">Lagre økta først. Åpne den igjen for å legge til bilder av skivene.</p>`}</div>
+  <label class="f"><span>Notater</span><textarea class="in-f" name="notes" placeholder="Hva fungerte, hva skal du jobbe med neste gang?">${esc(s.notes||"")}</textarea></label>`;
+  openSheet(id?"Rediger økt":"Ny økt",body,async fd=>{
+    const lines=[];sheet.querySelectorAll("[data-line]").forEach(el=>{
+      const w=el.querySelector("select").value,r=+el.querySelector('input[type="number"]').value||0,a=el.querySelector(".ammo input").value.trim();
+      if(w)lines.push({weaponId:w,rounds:r,ammo:a});
+    });
+    const drills=readDrillLines();
+    if(drills.length){for(let k=lines.length-1;k>=0;k--)if(!(+lines[k].rounds))lines.splice(k,1)}
+    if(!lines.length&&!drills.length){toast("Legg til minst ett våpen eller en drill");return false}
+    const obj={date:fd.get("date"),discipline:fd.get("discipline"),place:(fd.get("place")||"").trim(),lines,drills,
+      malfunctions:+fd.get("malfunctions")||0,score:(fd.get("score")||"").trim(),minutes:+fd.get("minutes")||0,
+      rating:+(sheet.querySelector('#stars [aria-pressed="true"]')?.dataset.rate||0),notes:(fd.get("notes")||"").trim(),
+      created:s.created||Date.now(),updated:Date.now()};
+    await store.save("sessions",id||newId(),obj);
+  },id?async()=>{const ts=targetsFor(id);if(confirm(ts.length?`Slette denne økta og ${ts.length} skive${ts.length>1?"r":""}?`:"Slette denne økta?")){for(const t of ts)await deleteTarget(t.id,true);await store.remove("sessions",id);dlg.close();toast("Økta er slettet")}}:null);
+}
+function lastWeapon(){const s=sessionsArr()[0];return s?.lines?.[0]?.weaponId||s?.drills?.[0]?.weaponId||weaponsArr()[0]?.id}
+function lastAmmo(){const s=sessionsArr()[0];return s?.lines?.[0]?.ammo||""}
+
+function weaponSheet(id){
+  const w=id?clone(state.weapons[id]):{};
+  const body=`
+  <label class="f"><span>Navn</span><input class="in-f" name="name" value="${esc(w.name||"")}" required placeholder="f.eks. P320 med M1811-modul"></label>
+  <div class="grid2">
+    <label class="f"><span>Merke og modell</span><input class="in-f" name="make" value="${esc(w.make||"")}" placeholder="SIG Sauer P320"></label>
+    <label class="f"><span>Kaliber</span><input class="in-f" name="caliber" value="${esc(w.caliber||"")}" placeholder="9×19"></label>
+  </div>
+  <label class="f"><span>Skudd før loggen startet</span><input class="in-f" type="number" inputmode="numeric" min="0" name="startRounds" value="${esc(w.startRounds||0)}"><small>Et anslag holder. Legges til i totalen.</small></label>
+  <label class="f"><span>Notater</span><textarea class="in-f" name="notes" placeholder="Oppsett, fjærvekter, optikk …">${esc(w.notes||"")}</textarea></label>`;
+  openSheet(id?"Rediger våpen":"Nytt våpen",body,async fd=>{
+    const obj={...w,name:(fd.get("name")||"").trim(),make:(fd.get("make")||"").trim(),caliber:(fd.get("caliber")||"").trim(),
+      startRounds:+fd.get("startRounds")||0,notes:(fd.get("notes")||"").trim(),mods:w.mods||[],created:w.created||Date.now(),updated:Date.now()};
+    delete obj.id;
+    await store.save("weapons",id||newId(),obj);
+  },id?async()=>{
+    const used=loggedFor(id);
+    if(confirm(used?`Slette ${w.name}? ${nf(used)} førte skudd blir stående i øktene som «Slettet våpen».`:`Slette ${w.name}?`)){await store.remove("weapons",id);dlg.close();toast("Våpenet er slettet")}
+  }:null);
+}
+
+function modSheet(id){
+  const w=clone(state.weapons[id]);const tot=totalFor({...w,id});
+  const body=`<p class="note" style="margin-top:0">${esc(w.name)} står på ${nf(tot)} skudd nå.</p>
+  <label class="f"><span>Hva ble endret?</span><input class="in-f" name="text" required placeholder="f.eks. byttet til 15 lbs rekylfjær"></label>
+  <div class="grid2">
+    <label class="f"><span>Dato</span><input class="in-f" type="date" name="date" value="${today()}"></label>
+    <label class="f"><span>Ved skudd</span><input class="in-f" type="number" inputmode="numeric" min="0" name="at" value="${tot}"></label>
+  </div>`;
+  openSheet("Ny endring",body,async fd=>{
+    w.mods=(w.mods||[]).concat({text:(fd.get("text")||"").trim(),date:fd.get("date"),at:+fd.get("at")||0});
+    w.updated=Date.now();delete w.id;
+    await store.save("weapons",id,w);
+  });
+}
+
+function drillSheet(id){
+  const d=id?drillById(id):{shots:2,distance:7};const isB=!!(id&&BUILTIN_DRILLS[id]);
+  const body=`
+  <label class="f"><span>Navn</span><input class="in-f" name="name" value="${esc(d.name||"")}" required placeholder="f.eks. Ut av kjøretøy"></label>
+  <div class="grid2">
+    <label class="f"><span>Skudd per gang</span><input class="in-f" type="number" inputmode="numeric" min="1" step="1" name="shots" value="${esc(d.shots||"")}" required></label>
+    <label class="f"><span>Avstand (m)</span><input class="in-f" type="number" inputmode="decimal" min="0" name="distance" value="${esc(d.distance||"")}"></label>
+  </div>
+  <label class="f"><span>Par-tid (sekunder)</span><input class="in-f" type="number" inputmode="decimal" min="0" step="0.01" name="par" value="${esc(d.par||"")}"><small>Tiden du jobber mot. Kan stå tom.</small></label>
+  <label class="f"><span>Beskrivelse</span><textarea class="in-f" name="desc" placeholder="Startstilling, skiver, ladegrep …">${esc(d.desc||"")}</textarea></label>
+  ${isB?`<p class="note">Dette er en ferdig drill. Du kan endre den som du vil, eller skjule den.</p>`:""}`;
+  openSheet(id?"Rediger drill":"Ny drill",body,async fd=>{
+    const obj={name:(fd.get("name")||"").trim(),shots:Math.max(1,Math.round(+fd.get("shots")||1)),distance:+fd.get("distance")||"",par:+fd.get("par")||"",
+      desc:(fd.get("desc")||"").trim(),created:d.created||Date.now(),updated:Date.now()};
+    await store.save("drills",id||newId(),obj);
+  },id?async()=>{
+    if(isB){if(confirm(`Skjule ${d.name}? Det du har ført blir stående i øktene, og du kan vise den igjen nederst på Driller.`)){await store.save("drills",id,{...(state.drills[id]||{}),hidden:true});dlg.close();toast("Drillen er skjult")}return}
+    const used=drillRuns(id).length;
+    if(confirm(used?`Slette ${d.name}? Den er ført i ${used} økt${used>1?"er":""}. Skuddene blir stående.`:`Slette ${d.name}?`)){await store.remove("drills",id);dlg.close();toast("Drillen er slettet")}
+  }:null);
+}
+
+/* ---------- Targets ---------- */
+const targetsArr=()=>Object.entries(state.targets).map(([id,t])=>({...t,id})).sort((a,b)=>{
+  const da=state.sessions[a.sessionId]?.date||"",db_=state.sessions[b.sessionId]?.date||"";return db_.localeCompare(da)||(b.created||0)-(a.created||0)});
+const targetsFor=sid=>targetsArr().filter(t=>t.sessionId===sid).sort((a,b)=>(a.created||0)-(b.created||0));
+const imgSrc=t=>t.imageData||"";
+const fmtCm=v=>v.toLocaleString("nb-NO",{maximumFractionDigits:1,minimumFractionDigits:1})+" cm";
+function targetThumbs(sid){
+  const ts=targetsFor(sid);if(!ts.length)return"";
+  return `<div class="thumbs">${ts.map(t=>{const st=groupStats(t);return `<button type="button" class="thumb" data-act="editTarget" data-id="${esc(t.id)}" aria-label="Åpne skive">${imgSrc(t)?`<img src="${esc(imgSrc(t))}" alt="">`:""}<span>${st.n} treff${st.es!=null&&st.cm?", "+fmtCm(st.es):""}</span></button>`}).join("")}</div>`;
+}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function groupStats(t){
+  const W=t.w||1,H=t.h||1,P=p=>({x:p.x*W,y:p.y*H});
+  const pts=(t.hits||[]).map(P);const n=pts.length;
+  const sc=t.scale&&t.scale.p1&&t.scale.p2&&+t.scale.cm>0?(+t.scale.cm/Math.max(1e-6,dist(P(t.scale.p1),P(t.scale.p2)))):null;
+  const r={n,cm:!!sc,es:null,mr:null,pair:null,center:null,aim:t.aim?P(t.aim):null,off:null,clock:null,offRatio:null};
+  if(!n)return r;
+  const c={x:pts.reduce((s,p)=>s+p.x,0)/n,y:pts.reduce((s,p)=>s+p.y,0)/n};r.center=c;
+  let es=0,pair=null;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const d=dist(pts[i],pts[j]);if(d>es){es=d;pair=[pts[i],pts[j]]}}
+  const mrPx=pts.reduce((s,p)=>s+dist(p,c),0)/n;
+  r.pair=pair;r.esPx=es;r.mrPx=mrPx;
+  if(sc){r.es=es*sc;r.mr=mrPx*sc}
+  if(r.aim){const dx=c.x-r.aim.x,dyUp=r.aim.y-c.y;const offPx=Math.hypot(dx,dyUp);
+    r.offPx=offPx;r.off=sc?offPx*sc:null;r.offRatio=mrPx>0?offPx/mrPx:(offPx>0?9:0);
+    let ang=Math.atan2(dx,dyUp)*180/Math.PI;if(ang<0)ang+=360;let hr=Math.round(ang/30)%12;r.clock=hr===0?12:hr;}
+  return r;
+}
+const HINTS={
+  12:"Høyt: ofte at du løfter hodet eller siktet for tidlig for å se treffet, eller vipper håndleddet opp i forventning av rekylen.",
+  1:"Høyt til høyre: ofte at håndbaken skyver fremover rett før skuddet (heeling), i forventning av rekylen.",
+  2:"Høyt til høyre: ofte at håndbaken skyver fremover rett før skuddet (heeling), i forventning av rekylen.",
+  3:"Til høyre: ofte for mye trykk fra tommelen på siden av våpenet, eller for lite avtrekksfinger på avtrekket.",
+  4:"Lavt til høyre: ofte at håndleddet knekker ned eller at tommelen klemmer til under avtrekket.",
+  5:"Lavt til høyre: ofte at håndleddet knekker ned eller at tommelen klemmer til under avtrekket.",
+  6:"Lavt: klassisk rekylforventning, der du presser munningen ned i det skuddet går.",
+  7:"Lavt til venstre: oftest at avtrekket rykkes, eller at hele hånden strammes samtidig med avtrekket. Dette er den vanligste feilen.",
+  8:"Til venstre og litt lavt: ofte at fingrene klemmer til i grepet mens du trykker av.",
+  9:"Til venstre: ofte for mye avtrekksfinger inne på avtrekket, slik at fingeren drar våpenet med seg.",
+  10:"Høyt til venstre: ofte at du skyver mot rekylen i forkant, eller slipper etterholdelsen for tidlig.",
+  11:"Høyt til venstre: ofte at du skyver mot rekylen i forkant, eller slipper etterholdelsen for tidlig."
+};
+function hintFor(st,hand){
+  if(st.n<3)return{t:"Merk minst tre treff for å få en vurdering.",dim:""};
+  if(!st.aim)return{t:"Sett siktepunkt for å se om samlingen ligger skjevt.",dim:""};
+  if(st.offRatio<0.6)return{t:"Samlingen ligger rundt siktepunktet. Spredning uten tydelig retning kommer oftest av ujevnt avtrekk, varierende grep eller siktebilde, ikke én bestemt feil. Jobb med jevnhet og tørrtrening.",dim:""};
+  let h=st.clock;if(hand==="venstre")h=(12-h)%12||12;
+  return{t:`Samlingen ligger mot kl. ${st.clock}. `+HINTS[h],
+    dim:"Dette er en tommelfingerregel, ikke en fasit. Ligger flere stramme samlinger likt ved siden av siktepunktet, kan det like gjerne være siktet eller optikken som må justeres."+(hand==="venstre"?" Tipsene er speilvendt for venstrehendt skytter.":"")};
+}
+
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u})}
+function scaled(img,max){const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement("canvas");c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c}
+let pendingSid=null;
+async function addTargetFromFile(file){
+  const sid=pendingSid;if(!sid||!file)return;
+  const s=state.sessions[sid];
+  toast("Leser bildet …");
+  try{
+    const img=await loadImg(file);
+    const c=scaled(img,store.kind==="local"?1600:900);const d=c.toDataURL("image/jpeg",store.kind==="local"?.8:.6);
+    const prev=targetsArr()[0];
+    const obj={imageData:d,w:c.width,h:c.height,sessionId:sid,weaponId:s?.lines?.[0]?.weaponId||s?.drills?.[0]?.weaponId||"",distance:prev?.distance||"",hand:prev?.hand||"høyre",hits:[],aim:null,scale:prev?.scale?.cm?{cm:prev.scale.cm}:null,notes:"",created:Date.now(),updated:Date.now()};
+    const tid=newId();await store.save("targets",tid,obj);
+    targetEditor(tid,obj);
+  }catch(e){toast(e&&e.code==="full"?"Lageret er fullt":"Bildet ble ikke lagret")}
+}
+$("#targetFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)addTargetFromFile(f)});
+
+async function deleteTarget(id,silent){
+  if(!state.targets[id])return;
+  await store.remove("targets",id);
+  if(!silent)toast("Skiva er slettet");
+}
+
+const dlg2=$("#dlg2"),sheet2=$("#sheet2");
+let ed=null;
+function targetEditor(tid,fresh){
+  const src=fresh||state.targets[tid];if(!src)return;
+  const t=clone(src);
+  ed={id:tid,t,mode:"hits",hist:[]};
+  const ws=weaponsArr();
+  sheet2.innerHTML=`<div class="sh"><h2>Skive</h2><button type="button" class="btn ghost" data-t="close">Lukk</button></div>
+  <div class="sb">
+    <div class="grid2">
+      <label class="f"><span>Våpen</span><select class="in-f" id="tW">${ws.map(w=>`<option value="${esc(w.id)}"${w.id===t.weaponId?" selected":""}>${esc(w.name)}</option>`).join("")}</select></label>
+      <label class="f"><span>Avstand (meter)</span><input class="in-f" id="tD" type="number" inputmode="decimal" min="0" value="${esc(t.distance||"")}"></label>
+    </div>
+    <label class="f"><span>Skyter med</span><select class="in-f" id="tH"><option value="høyre"${t.hand!=="venstre"?" selected":""}>Høyre hånd</option><option value="venstre"${t.hand==="venstre"?" selected":""}>Venstre hånd</option></select></label>
+    <div class="tools">
+      <div class="seg" id="tMode"><button type="button" data-mode="hits" aria-pressed="true">Treff</button><button type="button" data-mode="aim" aria-pressed="false">Siktepunkt</button><button type="button" data-mode="scale" aria-pressed="false">Målestokk</button></div>
+      <button type="button" class="btn small" data-t="undo">Angre</button>
+      <button type="button" class="btn small" data-t="zoom" aria-pressed="false">Zoom</button>
+    </div>
+    <p class="hint-mode" id="tModeHint"></p>
+    <label class="f" id="tScaleRow" hidden style="margin-top:8px"><span>Avstand mellom de to punktene (cm)</span><input class="in-f" id="tCm" type="number" inputmode="decimal" min="0" step="0.1" value="${esc(t.scale?.cm||"")}"></label>
+    <div class="stage" style="margin-top:10px"><div class="canvas" id="tCanvas"><img src="${esc(imgSrc(t))}" alt="Bilde av skive"><svg id="tSvg" viewBox="0 0 ${t.w} ${t.h}" preserveAspectRatio="none"></svg></div></div>
+    <div class="res" id="tRes" aria-live="polite"></div>
+    <label class="f" style="margin-top:12px"><span>Notater</span><textarea class="in-f" id="tN" placeholder="Hva kjente du på i skuddene?">${esc(t.notes||"")}</textarea></label>
+  </div>
+  <div class="sf"><button type="button" class="btn danger" data-t="del">Slett</button><div class="r"><button type="button" class="btn" data-t="close">Avbryt</button><button type="button" class="btn primary" data-t="save">Lagre</button></div></div>`;
+  setMode("hits");drawTarget();
+  if(!dlg2.open)dlg2.showModal();
+}
+const MODE_HINT={hits:"Trykk midt i hvert skuddhull. Trykk på et merke for å fjerne det.",aim:"Trykk der du siktet, vanligvis midt i blinken.",scale:"Trykk på to punkter med kjent avstand, for eksempel kantene på den sorte flaten, og skriv inn avstanden under. Da får du spredning i centimeter."};
+function setMode(m){ed.mode=m;sheet2.querySelectorAll("#tMode button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===m)));$("#tModeHint").textContent=MODE_HINT[m];$("#tScaleRow").hidden=m!=="scale"}
+function drawTarget(){
+  const t=ed.t;t.hand=$("#tH").value;const scCm=+$("#tCm").value||0;
+  if(t.scale||scCm)t.scale={...(t.scale||{}),cm:scCm};
+  const W=t.w,H=t.h,R=Math.max(W,H)*0.012,sw=R*0.28,st=groupStats(t);
+  let g="";
+  if(t.scale&&t.scale.p1){const a={x:t.scale.p1.x*W,y:t.scale.p1.y*H};g+=`<circle cx="${a.x}" cy="${a.y}" r="${R*.6}" fill="#00b7ff" stroke="#fff" stroke-width="${sw}"/>`;
+    if(t.scale.p2){const b={x:t.scale.p2.x*W,y:t.scale.p2.y*H};g+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#00b7ff" stroke-width="${sw*1.4}" stroke-dasharray="${R} ${R*.6}"/><circle cx="${b.x}" cy="${b.y}" r="${R*.6}" fill="#00b7ff" stroke="#fff" stroke-width="${sw}"/>`}}
+  if(st.center&&st.n>1){g+=`<circle cx="${st.center.x}" cy="${st.center.y}" r="${st.mrPx}" fill="none" stroke="#ffd400" stroke-width="${sw}" stroke-dasharray="${R*.8} ${R*.5}"/>`;
+    if(st.pair)g+=`<line x1="${st.pair[0].x}" y1="${st.pair[0].y}" x2="${st.pair[1].x}" y2="${st.pair[1].y}" stroke="#ffd400" stroke-width="${sw}"/>`}
+  if(st.aim){const a=st.aim;g+=`<g stroke="#ff2d55" stroke-width="${sw*1.3}"><circle cx="${a.x}" cy="${a.y}" r="${R*1.6}" fill="none"/><line x1="${a.x-R*2.6}" y1="${a.y}" x2="${a.x+R*2.6}" y2="${a.y}"/><line x1="${a.x}" y1="${a.y-R*2.6}" x2="${a.x}" y2="${a.y+R*2.6}"/></g>`;
+    if(st.center&&st.n)g+=`<line x1="${a.x}" y1="${a.y}" x2="${st.center.x}" y2="${st.center.y}" stroke="#ff2d55" stroke-width="${sw}" stroke-dasharray="${R*.6} ${R*.4}"/>`}
+  (t.hits||[]).forEach(p=>{g+=`<circle cx="${p.x*W}" cy="${p.y*H}" r="${R}" fill="#ff6a13" fill-opacity=".85" stroke="#fff" stroke-width="${sw}"/>`});
+  if(st.center&&st.n>1){const c=st.center;g+=`<g stroke="#ffd400" stroke-width="${sw*1.3}"><line x1="${c.x-R*1.3}" y1="${c.y-R*1.3}" x2="${c.x+R*1.3}" y2="${c.y+R*1.3}"/><line x1="${c.x-R*1.3}" y1="${c.y+R*1.3}" x2="${c.x+R*1.3}" y2="${c.y-R*1.3}"/></g>`}
+  $("#tSvg").innerHTML=g;
+  const cmv=v=>v!=null&&st.cm?fmtCm(v):"–";
+  const hn=hintFor(st,t.hand);
+  $("#tRes").innerHTML=`<div class="nums"><div><b>${st.n}</b>treff</div><div><b>${cmv(st.es)}</b>spredning</div><div><b>${cmv(st.mr)}</b>snitt fra senter</div></div>
+    ${st.off!=null&&st.n?`<p class="dim">Samlingens senter (gult kryss) ligger ${fmtCm(st.off)} fra siktepunktet.</p>`:""}
+    ${!st.cm&&st.n>1?`<p class="dim">Sett målestokk for å få målene i centimeter.</p>`:""}
+    <p>${esc(hn.t)}</p>${hn.dim?`<p class="dim">${esc(hn.dim)}</p>`:""}`;
+}
+function pushHist(){ed.hist.push(JSON.stringify({hits:ed.t.hits,aim:ed.t.aim,scale:ed.t.scale}));if(ed.hist.length>60)ed.hist.shift()}
+sheet2.addEventListener("click",async e=>{
+  if(!ed)return;
+  const svg=e.target.closest("#tSvg");
+  if(svg){
+    const r=svg.getBoundingClientRect();const p={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};
+    if(p.x<0||p.x>1||p.y<0||p.y>1)return;
+    const t=ed.t;pushHist();
+    if(ed.mode==="hits"){
+      const R=Math.max(t.w,t.h)*0.012*1.5;const i=(t.hits||[]).findIndex(h=>Math.hypot((h.x-p.x)*t.w,(h.y-p.y)*t.h)<R);
+      t.hits=t.hits||[];if(i>=0)t.hits.splice(i,1);else t.hits.push(p);
+    }else if(ed.mode==="aim"){t.aim=p}
+    else{const sc=t.scale||{cm:+$("#tCm").value||0};if(!sc.p1||sc.p2){sc.p1=p;sc.p2=null}else{sc.p2=p;$("#tScaleRow").hidden=false;if(!(+$("#tCm").value))$("#tCm").focus()}t.scale=sc}
+    drawTarget();return;
+  }
+  const m=e.target.closest("[data-mode]");if(m){setMode(m.dataset.mode);return}
+  const b=e.target.closest("[data-t]");if(!b)return;
+  switch(b.dataset.t){
+    case"close":dlg2.close();ed=null;break;
+    case"undo":{const s=ed.hist.pop();if(s){Object.assign(ed.t,JSON.parse(s));if(ed.t.scale&&ed.t.scale.cm!=null)$("#tCm").value=ed.t.scale.cm||"";drawTarget()}break}
+    case"zoom":{const c=$("#tCanvas");const on=!c.classList.contains("zoom");c.classList.toggle("zoom",on);b.setAttribute("aria-pressed",String(on));b.textContent=on?"Vis hele":"Zoom";break}
+    case"del":if(confirm("Slette denne skiva?")){try{await deleteTarget(ed.id);dlg2.close();ed=null}catch(err){toast("Ble ikke slettet")}}break;
+    case"save":{
+      const t=ed.t;drawTarget();
+      const obj={...t,weaponId:$("#tW").value,distance:+$("#tD").value||"",hand:$("#tH").value,notes:$("#tN").value.trim(),updated:Date.now()};
+      delete obj.id;
+      sheet2.classList.add("busy");
+      try{await store.save("targets",ed.id,obj);dlg2.close();ed=null;toast("Skiva er lagret")}
+      catch(err){toast("Ble ikke lagret"+(err&&err.code?" ("+err.code+")":""))}
+      finally{sheet2.classList.remove("busy")}
+      break}
+  }
+});
+sheet2.addEventListener("input",e=>{if(ed&&(e.target.id==="tCm"||e.target.id==="tH"))drawTarget()});
+sheet2.addEventListener("change",e=>{if(ed&&e.target.id==="tH")drawTarget()});
+dlg2.addEventListener("close",()=>{ed=null});
+
+/* ---------- Shot timer: live microphone or a recording ---------- */
+const dlg3=$("#dlg3"),sheet3=$("#sheet3");
+let tm=null;
+const fmtSec=ms=>(ms/1000).toLocaleString("nb-NO",{minimumFractionDigits:2,maximumFractionDigits:2});
+const IGNORE_AFTER_BEEP=300; // ms after the beep starts where no shot is counted (the beep itself)
+const WORKLET=`class EnvProc extends AudioWorkletProcessor{
+  constructor(){super();this.prev=0;this.acc=0;this.m=0;this.buf=[];this.hop=Math.max(1,Math.round(sampleRate/1000));this.sent=false}
+  process(inputs){
+    if(!this.sent){this.port.postMessage({f0:currentFrame});this.sent=true}
+    const ch=inputs[0]&&inputs[0][0];const n=ch?ch.length:128;
+    for(let k=0;k<n;k++){const v=ch?ch[k]:0;const dv=Math.abs(v-this.prev);this.prev=v;if(dv>this.m)this.m=dv;if(++this.acc>=this.hop){this.buf.push(this.m);this.m=0;this.acc=0}}
+    if(this.buf.length>=16){this.port.postMessage({env:this.buf});this.buf=[]}
+    return true}}
+registerProcessor("env-proc",EnvProc);`;
+
+function timerSheet(lineEl){
+  if(!lineEl)return;
+  const d=drillById(lineEl.querySelector("[data-dsel]").value);
+  tm={line:lineEl,drill:d,src:"live",data:null,shots:[],start:null,fixedStart:false,mode:"shots",full:false,sens:30,fromFirst:false,total:0,ac:null,stream:null,live:null,wake:null,wkl:false,auto:true};
+  sheet3.innerHTML=`<div class="sh"><h2>Skuddtimer</h2><button type="button" class="btn ghost" data-k="close">Lukk</button></div>
+  <div class="sb">
+    <p class="note" style="margin-top:0">${d?`${esc(d.name)}, ${+d.shots||0} skudd${+d.par>0?", par "+fmtS(+d.par):""}.`:""}</p>
+    <div class="seg" id="kSrc" style="margin:10px 0"><button type="button" data-ksrc="live" aria-pressed="true">Lytt nå</button><button type="button" data-ksrc="file" aria-pressed="false">Fra opptak</button></div>
+    <div id="kBody"></div>
+  </div>
+  <div class="sf"><div class="r"><button type="button" class="btn" data-k="close">Ferdig</button><button type="button" class="btn primary" data-k="use" disabled>Legg til tiden</button></div></div>`;
+  dlg3.showModal();
+  kShowLive();
+}
+function kSetSrc(s){
+  if(tm.live&&!tm.live.stopped)liveStop(true);
+  tm.src=s;sheet3.querySelectorAll("[data-ksrc]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ksrc===s)));
+  tm.data=null;tm.total=0;kUseBtn();
+  if(s==="live")kShowLive();else kShowFile();
+}
+function kUseBtn(){const u=sheet3.querySelector('[data-k="use"]');if(u)u.disabled=!(tm&&tm.data&&tm.total>0)}
+function kShowLive(){
+  const want=+tm.drill?.shots||0;
+  $("#kBody").innerHTML=`<div class="clock" id="kClock">0,00</div>
+    <div class="kstat" id="kStat">Trykk Start og gjør deg klar. Pipet kommer etter 2 til 4 sekunder.</div>
+    <div class="golive"><button type="button" class="btn primary big" data-k="go" id="kGo">Start</button></div>
+    ${want?`<label class="chk" style="justify-content:center"><input type="checkbox" id="kAuto"${tm.auto?" checked":""}> Stopp av seg selv etter ${want} skudd</label>`:""}
+    <ol class="lshots" id="kLshots"></ol>
+    <p class="note">Mikrofonen fanger opp alle smell, også fra andre på banen. Du kan rette opp i lista etterpå.</p>`;
+}
+function kShowFile(){
+  $("#kBody").innerHTML=`<p class="note" style="margin-top:0">Ta opp lyden med Taleopptak eller kamera mens du skyter, og hent opptaket inn her. Har opptaket et startpip, måles tiden fra det.</p>
+    <div class="tools"><button type="button" class="btn primary" data-k="pick">Velg opptak</button></div>`;
+}
+function kStat(t){const s=$("#kStat");if(s)s.textContent=t}
+function scheduleBeep(ac,t0){
+  const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=2700;
+  g.gain.setValueAtTime(0,ac.currentTime);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.7,t0+.005);g.gain.setValueAtTime(.7,t0+.24);g.gain.linearRampToValueAtTime(0,t0+.25);
+  o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+.3);
+}
+
+/* Live listening */
+async function liveStart(){
+  const my=tm;if(!my)return;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){kStat("Denne nettleseren gir ikke tilgang til mikrofonen. Bruk «Fra opptak».");return}
+  // Create and resume the audio context inside the tap, before any await (iOS needs that)
+  const ac=my.ac||(my.ac=new AC());try{ac.resume&&ac.resume()}catch(e){}
+  const go=$("#kGo");if(go){go.disabled=true}
+  try{
+    if(!my.stream||my.stream.getAudioTracks().every(t=>t.readyState!=="live")){
+      kStat("Venter på tilgang til mikrofonen …");
+      my.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    }
+  }catch(e){if(tm===my){kStat("Fikk ikke bruke mikrofonen. Gi nettleseren lov under Innstillinger, eller bruk «Fra opptak».");if(go)go.disabled=false}return}
+  if(tm!==my)return;
+  try{if(ac.state!=="running")await ac.resume()}catch(e){}
+  const L={env:[],f0:null,shots:[],beepT:null,beepIdx:null,peak:0,floor:0,pos:0,stopped:false,nodes:[],sr:ac.sampleRate};
+  my.live=L;my.data=null;my.total=0;kUseBtn();
+  const src=ac.createMediaStreamSource(my.stream);const mute=ac.createGain();mute.gain.value=0;mute.connect(ac.destination);
+  let node=null;
+  try{
+    if(ac.audioWorklet&&window.AudioWorkletNode){
+      if(!my.wkl){const url=URL.createObjectURL(new Blob([WORKLET],{type:"application/javascript"}));await ac.audioWorklet.addModule(url);my.wkl=true}
+      node=new AudioWorkletNode(ac,"env-proc");node.port.onmessage=e=>liveData(L,e.data);
+    }
+  }catch(e){node=null}
+  if(!node){
+    node=ac.createScriptProcessor(1024,1,1);const hop=Math.max(1,Math.round(ac.sampleRate/1000));let prev=0,acc=0,m=0;
+    node.onaudioprocess=ev=>{
+      if(L.f0==null)L.f0=Math.round(ac.currentTime*ac.sampleRate)-1024;
+      const d=ev.inputBuffer.getChannelData(0),out=[];
+      for(let k=0;k<d.length;k++){const dv=Math.abs(d[k]-prev);prev=d[k];if(dv>m)m=dv;if(++acc>=hop){out.push(m);m=0;acc=0}}
+      liveData(L,{env:out});
+    };
+  }
+  src.connect(node);node.connect(mute);L.nodes=[src,node,mute];
+  try{if(navigator.wakeLock)my.wake=await navigator.wakeLock.request("screen")}catch(e){}
+  const delay=2+Math.random()*2;L.beepT=ac.currentTime+delay;scheduleBeep(ac,L.beepT);
+  $("#kLshots").innerHTML="";
+  const cl=$("#kClock");if(cl){cl.textContent="0,00";cl.classList.add("armed")}
+  kStat("Gjør klar …");
+  if(go){go.textContent="Stopp";go.dataset.k="stop";go.disabled=false}
+  const tick=()=>{
+    if(tm!==my||L.stopped)return;
+    const t=ac.currentTime-L.beepT;const c=$("#kClock");
+    if(t>=0){if(c){c.classList.remove("armed");c.textContent=fmtSec(t*1000)}if(L.shots.length===0)kStat("Skyt!")}
+    // auto stop
+    const want=+my.drill?.shots||0,auto=$("#kAuto")?$("#kAuto").checked:false;
+    if(L.beepIdx!=null){
+      const lastShot=L.shots[L.shots.length-1];
+      if(auto&&want&&L.shots.length>=want&&L.env.length-lastShot>1200){liveStop();return}
+      if(L.env.length-L.beepIdx>60000){liveStop();return}
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function liveData(L,msg){
+  if(L.stopped)return;
+  if(msg.f0!=null){L.f0=msg.f0;return}
+  if(msg.env)for(const v of msg.env)L.env.push(v);
+  liveProcess(L);
+}
+function liveProcess(L){
+  if(L.f0==null||L.beepT==null)return;
+  const env=L.env;
+  const exp=Math.round((L.beepT-L.f0/L.sr)*1000);
+  if(L.beepIdx==null){
+    if(env.length<exp+400)return;
+    const pre=env.slice(Math.max(0,exp-1500),Math.max(1,exp-150)).slice().sort((a,b)=>a-b);L.floor=pre[Math.floor(pre.length/2)]||0;
+    const lo=Math.max(L.floor*6,.01);let bi=null;
+    for(let i=Math.max(1,exp-100);i<exp+400&&i<env.length;i++){if(env[i]>=lo){bi=i;break}}
+    L.beepIdx=bi??Math.max(0,exp);L.pos=L.beepIdx+IGNORE_AFTER_BEEP;
+  }
+  const minAbs=Math.max(L.floor*10,.04);
+  for(let i=Math.max(L.pos,10);i<env.length;i++){
+    if(env[i]>L.peak)L.peak=env[i];
+    const thr=Math.max(minAbs,L.peak*.25);const last=L.shots.length?L.shots[L.shots.length-1]:-1e9;
+    if(i-last>=90&&env[i]>=thr&&(env[i-1]<thr||env[i]>3*env[i-10])){L.shots.push(i);liveShotUI(L)}
+  }
+  L.pos=Math.max(L.pos,env.length);
+}
+function liveShotUI(L){
+  const k=L.shots.length,s=L.shots[k-1];
+  const li=document.createElement("li");
+  li.innerHTML=`<b>${fmtSec(s-L.beepIdx)}</b>skudd ${k}${k>1?", split "+fmtSec(s-L.shots[k-2]):""}`;
+  const ol=$("#kLshots");if(ol)ol.appendChild(li);
+  kStat(k+" skudd");
+}
+function liveRelease(){
+  const L=tm&&tm.live;
+  if(L){for(const n of L.nodes){try{n.disconnect()}catch(e){}}if(L.nodes[1])L.nodes[1].onaudioprocess=null}
+  if(tm&&tm.wake){try{tm.wake.release()}catch(e){}tm.wake=null}
+}
+function liveStop(silent){
+  const L=tm&&tm.live;if(!L||L.stopped)return;
+  liveProcess(L);L.stopped=true;liveRelease();
+  if(silent)return;
+  const go=$("#kGo");if(go){go.textContent="Start";go.dataset.k="go"}
+  if(L.beepIdx==null||L.env.length<=L.beepIdx){kStat("Stoppet før pipet. Trykk Start for å prøve igjen.");const c=$("#kClock");if(c){c.classList.remove("armed");c.textContent="0,00"}return}
+  const env=Float32Array.from(L.env);let peak=0;for(let i=0;i<env.length;i++)if(env[i]>peak)peak=env[i];
+  tm.data={env,peak:peak||1,floor:L.floor};
+  tm.start=L.beepIdx;tm.fixedStart=true;tm.fromFirst=false;tm.shots=L.shots.slice();tm.thr=null;tm.full=false;
+  tm.sens=Math.max(5,Math.min(80,Math.round(Math.max(.04,L.floor*10,L.peak*.25)/(peak||1)*100)));
+  kShowReview();
+}
+
+/* Recording */
+async function kLoad(file){
+  const my=tm;if(!my)return;
+  const body=$("#kBody");body.innerHTML=`<p class="note">Leser opptaket …</p>`;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("noaudio");
+    const ab=await file.arrayBuffer();const ac=new AC();let buf;
+    try{buf=await new Promise((res,rej)=>{try{const p=ac.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)}catch(e){rej(e)}})}
+    finally{Promise.resolve().then(()=>ac.close()).catch(()=>{})}
+    if(tm!==my)return;
+    const d0=buf.getChannelData(0),d1=buf.numberOfChannels>1?buf.getChannelData(1):null;
+    const hop=Math.max(1,Math.round(buf.sampleRate/1000)),n=Math.floor(buf.length/hop);
+    const env=new Float32Array(n);let prev=0,peak=0;
+    for(let i=0;i<n;i++){let m=0;const o=i*hop;for(let k=0;k<hop;k++){const v=d1?(d0[o+k]+d1[o+k])/2:d0[o+k];const dv=Math.abs(v-prev);prev=v;if(dv>m)m=dv}env[i]=m;if(m>peak)peak=m}
+    const smp=[];for(let i=0;i<n;i+=7)smp.push(env[i]);smp.sort((x,y)=>x-y);
+    tm.data={env,peak:peak||1,floor:smp[Math.floor(smp.length/2)]||0};tm.fixedStart=false;tm.sens=30;
+    kDetect();kShowReview();
+  }catch(e){
+    if(tm===my)body.innerHTML=`<p class="note">Fikk ikke lest lyden i denne fila. Prøv et lydopptak fra Taleopptak (m4a) i stedet for video, eller et kortere opptak.</p><div class="tools"><button type="button" class="btn" data-k="pick">Velg et annet opptak</button></div>`;
+  }
+}
+
+/* Review: waveform, editable shot marks, splits */
+function kShowReview(){
+  $("#kBody").innerHTML=`${tm.src==="live"?`<div class="clock" id="kClock">–</div>`:""}
+    <div class="tools"><div class="seg" id="kMode"><button type="button" data-kmode="shots" aria-pressed="true">Skudd</button><button type="button" data-kmode="start" aria-pressed="false">Sett start</button></div><button type="button" class="btn small" data-k="full">Vis hele</button></div>
+    <p class="hint-mode" id="kHint"></p>
+    <div class="wave" style="margin-top:8px"><canvas id="kCv" aria-label="Lydkurve med merker for skudd og start"></canvas></div>
+    <label class="f" style="margin:12px 0 4px"><span>Terskel: <output id="kSensV">${tm.sens}</output> % av høyeste lyd</span><input type="range" id="kSens" min="5" max="80" step="1" value="${tm.sens}" style="width:100%"></label>
+    <label class="chk"><input type="checkbox" id="kFirst"${tm.fromFirst?" checked":""}> Mål fra første skudd (uten startsignal)</label>
+    <div class="res" id="kRes" aria-live="polite"></div>
+    ${tm.src==="live"?`<div class="golive" style="margin-top:12px"><button type="button" class="btn" data-k="again">Forkast og kjør igjen</button></div>`:""}`;
+  kSetMode("shots");kRender();
+}
+function kDetect(){
+  const {env,peak,floor}=tm.data;const thr=Math.max(peak*tm.sens/100,floor*5);tm.thr=thr;
+  const sh=[];let last=-1e9;
+  const from=tm.fixedStart&&tm.start!=null?tm.start+IGNORE_AFTER_BEEP:10;
+  for(let i=Math.max(10,from);i<env.length;i++){if(i-last<90)continue;if(env[i]>=thr&&(env[i-1]<thr||env[i]>3*env[i-10])){sh.push(i);last=i}}
+  tm.shots=sh;
+  if(tm.fixedStart)return;
+  tm.start=null;
+  if(sh.length){
+    const lo=Math.max(peak*.04,floor*6),f=Math.max(1,sh[0]-6000),to=sh[0]-120;let best=-1,lastLo=-1e9;
+    for(let i=f;i<to;i++){if(i-lastLo<300)continue;if(env[i]>=lo&&env[i-1]<lo){lastLo=i;let s=0;for(let k=i;k<Math.min(env.length,i+250);k++)s+=env[k];if(s>best){best=s;tm.start=i}}}
+  }
+}
+function kView(){
+  const n=tm.data.env.length;if(tm.full||!tm.shots.length)return[0,n];
+  const a0=Math.min(tm.shots[0],tm.start??tm.shots[0]),b0=tm.shots[tm.shots.length-1];const pad=Math.max(300,(b0-a0)*.08);
+  return[Math.max(0,a0-pad),Math.min(n,b0+pad)];
+}
+function kDraw(){
+  const cv=$("#kCv");if(!cv||!tm||!tm.data)return;
+  const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
+  const cs=getComputedStyle(document.documentElement),col=v=>cs.getPropertyValue(v).trim()||"#888";
+  const [a,b]=kView(),{env,peak}=tm.data,X=i=>(i-a)/(b-a)*W,mid=H/2+6,amp=H/2-10;
+  g.fillStyle=col("--muted");
+  for(let x=0;x<W;x++){const i0=Math.floor(a+(b-a)*x/W),i1=Math.max(i0+1,Math.floor(a+(b-a)*(x+1)/W));let m=0;for(let i=i0;i<i1&&i<env.length;i++)if(env[i]>m)m=env[i];const h=Math.max(1,Math.min(1,m/peak)*amp);g.fillRect(x,mid-h,1,h*2)}
+  const ty=Math.min(1,(tm.thr||0)/peak)*amp;g.fillStyle=col("--line");g.fillRect(0,mid-ty,W,1);g.fillRect(0,mid+ty,W,1);
+  g.font="600 12px Barlow, sans-serif";
+  if(tm.start!=null&&!tm.fromFirst){const x=X(tm.start);g.fillStyle=col("--ok");g.fillRect(x-1,0,3,H);g.fillText("Start",x+4,12)}
+  g.fillStyle="#ff6a13";tm.shots.forEach((s,k)=>{const x=X(s);g.fillRect(x-1,0,2,H);g.fillText(String(k+1),x+3,12)});
+}
+function kSetMode(m){
+  tm.mode=m;sheet3.querySelectorAll("[data-kmode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.kmode===m)));
+  const h=$("#kHint");if(h)h.textContent=m==="start"?"Trykk der startpipet eller startsignalet er.":"Trykk på et merke for å fjerne det, eller et annet sted for å legge til et skudd.";
+}
+function kRender(){
+  if(!tm||!tm.data)return;
+  if(tm.thr==null||tm.fixedStart&&tm.thrFor!==tm.sens){tm.thr=Math.max(tm.data.peak*tm.sens/100,tm.data.floor*5);tm.thrFor=tm.sens}
+  kDraw();
+  const sh=tm.shots,ref=tm.fromFirst?sh[0]:(tm.start??0);let h="";
+  if(!sh.length){h=`<p>Fant ingen skudd. Senk terskelen, eller trykk på lydkurven for å merke dem selv.</p>`;tm.total=0}
+  else{
+    const tot=sh[sh.length-1]-ref;tm.total=tot;const want=+tm.drill?.shots||0,par=+tm.drill?.par||0;
+    h=`<div class="nums"><div><b>${fmtSec(tot)} s</b>${tm.fromFirst?"første til siste":"total tid"}</div><div><b>${sh.length}</b>skudd funnet</div><div><b>${tm.fromFirst?"–":fmtSec(sh[0]-ref)+" s"}</b>til første skudd</div></div>`;
+    if(par>0&&!tm.fromFirst)h+=`<p>${tot/1000<=par?"Innenfor par-tid.":"Over par-tid med "+fmtSec(tot-par*1000)+" s."}</p>`;
+    if(want&&sh.length!==want)h+=`<p class="dim">${esc(tm.drill.name)} skal ha ${want} skudd. Juster terskelen, eller trykk på merkene for å fjerne og legge til.</p>`;
+    if(!tm.fromFirst&&tm.start==null)h+=`<p class="dim">Fant ikke noe startsignal, så tiden måles fra starten av opptaket. Velg Sett start og trykk der pipet er.</p>`;
+    h+=`<table class="tg" style="margin-top:8px"><thead><tr><th>Skudd</th><th class="num">Tid</th><th class="num">Split</th></tr></thead><tbody>${sh.map((s,k)=>`<tr><td>${k+1}</td><td class="num">${fmtSec(s-ref)}</td><td class="num">${k?fmtSec(s-sh[k-1]):"–"}</td></tr>`).join("")}</tbody></table>`;
+  }
+  const c=$("#kClock");if(c)c.textContent=tm.total>0?fmtSec(tm.total):"–";
+  $("#kRes").innerHTML=h;kUseBtn();
+}
+sheet3.addEventListener("click",e=>{
+  if(!tm)return;
+  const cv=e.target.closest("#kCv");
+  if(cv&&tm.data){
+    const r=cv.getBoundingClientRect(),x=e.clientX-r.left,[a,b]=kView(),W=r.width,i=Math.round(a+(b-a)*x/W),X=s=>(s-a)/(b-a)*W;
+    if(tm.mode==="start"){tm.start=Math.max(0,i);tm.fromFirst=false;const c=$("#kFirst");if(c)c.checked=false;kSetMode("shots")}
+    else{const k=tm.shots.findIndex(s=>Math.abs(X(s)-x)<10);
+      if(k>=0)tm.shots.splice(k,1);
+      else{const env=tm.data.env;let m=Math.max(0,i-20);for(let j=Math.max(0,i-20);j<Math.min(env.length,i+20);j++)if(env[j]>env[m])m=j;tm.shots.push(m);tm.shots.sort((p,q)=>p-q)}}
+    kRender();return;
+  }
+  const sb=e.target.closest("[data-ksrc]");if(sb){kSetSrc(sb.dataset.ksrc);return}
+  const m=e.target.closest("[data-kmode]");if(m){kSetMode(m.dataset.kmode);return}
+  const b=e.target.closest("[data-k]");if(!b)return;
+  switch(b.dataset.k){
+    case"close":dlg3.close();break;
+    case"go":liveStart();break;
+    case"stop":liveStop();break;
+    case"again":tm.data=null;tm.total=0;kUseBtn();kShowLive();break;
+    case"pick":$("#audioFile").click();break;
+    case"full":tm.full=!tm.full;b.textContent=tm.full?"Vis skuddene":"Vis hele";kRender();break;
+    case"use":{
+      if(!(tm.total>0))break;const inp=tm.line.querySelector("[data-dtimes]");const v=fmtSec(tm.total);
+      inp.value=(inp.value.trim()+" "+v).trim();updDrillSum(tm.line);
+      if(tm.src==="live"){tm.data=null;tm.total=0;kUseBtn();kShowLive();kStat("La inn "+v+" s. Trykk Start for neste runde.")}
+      else{dlg3.close();toast("Tiden er lagt inn. Husk å lagre økta.")}
+      break}
+  }
+});
+sheet3.addEventListener("input",e=>{
+  if(!tm||!tm.data)return;
+  if(e.target.id==="kSens"){tm.sens=+e.target.value;$("#kSensV").textContent=tm.sens;kDetect();kRender()}
+  else if(e.target.id==="kFirst"){tm.fromFirst=e.target.checked;kRender()}
+});
+sheet3.addEventListener("change",e=>{if(tm&&e.target.id==="kAuto")tm.auto=e.target.checked});
+$("#audioFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)kLoad(f)});
+dlg3.addEventListener("close",()=>{
+  if(!tm)return;const t=tm;
+  if(t.live&&!t.live.stopped){t.live.stopped=true}
+  liveRelease();
+  if(t.stream){t.stream.getTracks().forEach(x=>{try{x.stop()}catch(e){}})}
+  if(t.ac){Promise.resolve().then(()=>t.ac.close()).catch(()=>{})}
+  tm=null;
+});
+window.addEventListener("resize",()=>{if(tm&&tm.data)kDraw()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&tm&&tm.live&&!tm.live.stopped)liveStop()});
+
+/* ---------- Export / import ---------- */
+async function saveFile(filename,data,mime){
+  const blob=new Blob([data],{type:mime});
+  try{
+    const file=new File([blob],filename,{type:mime});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){await navigator.share({files:[file],title:filename});return}
+  }catch(e){if(e&&e.name==="AbortError")return}
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(e){toast("Nedlasting fungerte ikke her")}
+}
+function csv(){
+  const q=v=>{v=String(v??"");return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=[["Dato","Øvelse","Sted","Våpen","Skudd","Ammo","Funksjonsfeil","Resultat","Minutter","Vurdering","Notater"]];
+  for(const s of sessionsArr().slice().reverse())(s.lines||[]).forEach((l,i)=>rows.push([s.date,s.discipline,s.place,wName(l.weaponId),l.rounds,l.ammo,i?"":s.malfunctions,i?"":s.score,i?"":s.minutes,i?"":s.rating||"",i?"":s.notes]));
+  return "﻿"+rows.concat(drillCsvRows()).map(r=>r.map(q).join(";")).join("\r\n");
+}
+async function importJson(file){
+  try{
+    const p=JSON.parse(await file.text());
+    if(!p||typeof p!=="object"||!p.weapons||!p.sessions)throw 0;
+    if(!confirm(`Hente inn ${Object.keys(p.weapons).length} våpen og ${Object.keys(p.sessions).length} økter? Oppføringer med samme ID blir overskrevet.`))return;
+    let lost=0;
+    for(const [id,w] of Object.entries(p.weapons))await store.save("weapons",id,w);
+    for(const [id,s] of Object.entries(p.sessions))await store.save("sessions",id,s);
+    for(const [id,d] of Object.entries(p.drills||{}))await store.save("drills",id,d);
+    for(const [id,t] of Object.entries(p.targets||{})){if(!t.imageData){lost++;continue}await store.save("targets",id,t)}
+    toast(lost?`Hentet inn. ${lost} skivebilde${lost>1?"r":""} fra Claude-versjonen kunne ikke flyttes.`:"Hentet inn");
+  }catch(e){toast("Fila ble ikke gjenkjent som en Skytelogg-sikkerhetskopi")}
+}
+$("#importFile").addEventListener("change",e=>{const f=e.target.files[0];if(f)importJson(f);e.target.value=""});
+
+/* ---------- Events ---------- */
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("[data-act],[data-tab],[data-rate]");if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;render();window.scrollTo(0,0);return}
+  if(t.dataset.rate){const on=t.getAttribute("aria-pressed")==="true";t.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"));if(!on)t.setAttribute("aria-pressed","true");return}
+  const id=t.dataset.id;
+  switch(t.dataset.act){
+    case"newSession":sessionSheet();break;
+    case"editSession":sessionSheet(id);break;
+    case"newWeapon":weaponSheet();break;
+    case"editWeapon":weaponSheet(id);break;
+    case"newMod":modSheet(id);break;
+    case"addTarget":pendingSid=id;$("#targetFile").click();break;
+    case"editTarget":targetEditor(id);break;
+    case"cleaned":{const w=clone(state.weapons[id]);w.cleanedAt=totalFor({...w,id});w.cleanedDate=today();w.updated=Date.now();try{await store.save("weapons",id,w);toast("Rens registrert")}catch(err){toast("Ble ikke lagret")}break}
+    case"close":dlg.close();break;
+    case"del":if(onDelete){try{await onDelete()}catch(err){toast("Ble ikke slettet")}}break;
+    case"addLine":{const list=$("#lineList");const i=list.children.length+Date.now()%1000;list.insertAdjacentHTML("beforeend",lineHtml({weaponId:lastWeapon(),rounds:"",ammo:""},i));break}
+    case"rmLine":t.closest("[data-line]").remove();break;
+    case"addDrill":{const list=$("#drillList");const ds=drillsArr();if(!ds.length){toast("Legg inn en drill under Driller først");break}const i="x"+(Date.now()%100000)+list.children.length;list.insertAdjacentHTML("beforeend",drillLineHtml({drillId:ds[0].id,weaponId:lastWeapon(),reps:"",times:"",hits:""},i));updDrillSum(list.lastElementChild);break}
+    case"rmDrill":t.closest("[data-dline]").remove();break;
+    case"timer":timerSheet(t.closest("[data-dline]"));break;
+    case"newDrill":drillSheet();break;
+    case"editDrill":drillSheet(id);break;
+    case"unhideDrills":{try{for(const [k,d] of Object.entries(state.drills))if(d.hidden&&BUILTIN_DRILLS[k])await store.save("drills",k,{...d,hidden:false});toast("Drillene vises igjen")}catch(err){toast("Ble ikke lagret")}break}
+    case"exportCsv":saveFile("skytelogg-okter-"+today()+".csv",csv(),"text/csv");break;
+    case"exportJson":saveFile("skytelogg-"+today()+".json",JSON.stringify({app:"skytelogg",version:1,exported:new Date().toISOString(),weapons:state.weapons,sessions:state.sessions,targets:state.targets,drills:state.drills},null,2),"application/json");break;
+    case"importJson":$("#importFile").click();break;
+  }
+});
+
+if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+initStore();
+})();
+</script>
+</body>
+</html>
