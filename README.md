@@ -13,6 +13,10 @@ Under en drill i en økt trykker du **Skuddtimer**:
 
 Etterpå kan du rette opp lista ved å fjerne eller legge til merker og justere terskelen. Så legger du tiden inn på drillen.
 
+## Innskyting av rødpunkt
+
+Under **Våpen** velger du siktet og trykker **Skyt inn**. Legg inn avstand, ta bilde av skiva og trykk på siktepunkt, målestokk og treff (eller skriv inn målene), så regner appen ut antall klikk. Listen over sikter og klikkverdier ligger i `innskyting.js`.
+
 ## Lagring
 
 Alt lagres bare på telefonen. Legg appen på Hjem-skjermen (Del → Legg til på Hjem-skjerm), så rydder ikke Safari bort dataene. Ta en JSON-kopi under Statistikk innimellom.

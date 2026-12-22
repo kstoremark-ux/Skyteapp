@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Skytelogg</title>
+<meta name="claude:search" content="Logg for pistoltrening på norsk. Fører økter, skudd per våpen, driller med tider og bilder av skiver med spredning, og regner ut klikk ved innskyting av rødpunkt. Mobilvennlig app med faner nederst og skuddteller øverst.">
 <meta name="theme-color" content="#1b262e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -235,6 +236,7 @@ table.tg tr[data-act]{cursor:pointer}
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="innskyting.js"></script>
 <script>
 (function(){
 "use strict";
@@ -443,6 +445,7 @@ function viewWeapons(){
         <div><b>${nf(since)}</b> skudd siden rens${w.cleanedDate?` <span style="color:var(--muted)">(${fmtDate(w.cleanedDate)})</span>`:""}</div>
         <button type="button" class="btn small" data-act="cleaned" data-id="${esc(w.id)}">Renset i dag</button>
       </div>
+      ${zero?zero.card(w):""}
       <div class="row" style="justify-content:space-between"><strong>Oppsett og endringer</strong>
         <button type="button" class="btn small" data-act="newMod" data-id="${esc(w.id)}">Legg til endring</button></div>
       ${mods.length?`<ul class="mods">${mods.map(m=>`<li><span class="at">${nf(m.at)} skudd</span><span class="txt">${esc(m.text)}<br><small>${fmtDate(m.date)}</small></span></li>`).join("")}</ul>`:`<p class="note">Ingen endringer ført. Her kan du logge fjærbytte, avtrekk, optikk og lignende, med skuddtallet da det ble gjort.</p>`}
@@ -769,6 +772,7 @@ function drawTarget(){
   const hn=hintFor(st,t.hand);
   $("#tRes").innerHTML=`<div class="nums"><div><b>${st.n}</b>treff</div><div><b>${cmv(st.es)}</b>spredning</div><div><b>${cmv(st.mr)}</b>snitt fra senter</div></div>
     ${st.off!=null&&st.n?`<p class="dim">Samlingens senter (gult kryss) ligger ${fmtCm(st.off)} fra siktepunktet.</p>`:""}
+    ${zero?zero.targetNote(t,$("#tW").value,+$("#tD").value||0):""}
     ${!st.cm&&st.n>1?`<p class="dim">Sett målestokk for å få målene i centimeter.</p>`:""}
     <p>${esc(hn.t)}</p>${hn.dim?`<p class="dim">${esc(hn.dim)}</p>`:""}`;
 }
@@ -805,8 +809,8 @@ sheet2.addEventListener("click",async e=>{
       break}
   }
 });
-sheet2.addEventListener("input",e=>{if(ed&&(e.target.id==="tCm"||e.target.id==="tH"))drawTarget()});
-sheet2.addEventListener("change",e=>{if(ed&&e.target.id==="tH")drawTarget()});
+sheet2.addEventListener("input",e=>{if(ed&&["tCm","tH","tD"].includes(e.target.id))drawTarget()});
+sheet2.addEventListener("change",e=>{if(ed&&["tH","tW"].includes(e.target.id))drawTarget()});
 dlg2.addEventListener("close",()=>{ed=null});
 
 /* ---------- Shot timer: live microphone or a recording ---------- */
@@ -1147,6 +1151,7 @@ document.addEventListener("click",async e=>{
     case"newWeapon":weaponSheet();break;
     case"editWeapon":weaponSheet(id);break;
     case"newMod":modSheet(id);break;
+    case"zero":if(zero)zero.sheet(id);break;
     case"addTarget":pendingSid=id;$("#targetFile").click();break;
     case"editTarget":targetEditor(id);break;
     case"cleaned":{const w=clone(state.weapons[id]);w.cleanedAt=totalFor({...w,id});w.cleanedDate=today();w.updated=Date.now();try{await store.save("weapons",id,w);toast("Rens registrert")}catch(err){toast("Ble ikke lagret")}break}
@@ -1168,6 +1173,7 @@ document.addEventListener("click",async e=>{
 });
 
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+const zero=window.Innskyting?window.Innskyting({state,esc,today,fmtDate,targetsArr,groupStats,openSheet,toast,save:(id,w)=>store.save("weapons",id,w)}):null;
 initStore();
 })();
 </script>

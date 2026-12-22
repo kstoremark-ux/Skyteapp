@@ -1,7 +1,7 @@
 // Network first, cache as fallback, so the app opens on a range with no signal
 // and still picks up new versions as soon as there is a connection.
-const CACHE = "skytelogg-v2";
-const CORE = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const CACHE = "skytelogg-v3";
+const CORE = ["./", "index.html", "innskyting.js", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
